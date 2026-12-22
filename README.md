@@ -11,6 +11,8 @@
 
 <br/>
 
+[![Release](https://img.shields.io/badge/release-v1.11.0-007ec6?style=for-the-badge&labelColor=0d1117)](https://github.com/bsolutionrd/Plavia-PC/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/bsolutionrd/Plavia-PC/total?style=for-the-badge&labelColor=0d1117&label=downloads&color=007ec6)](https://github.com/bsolutionrd/Plavia-PC/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL%203.0-blue.svg?style=for-the-badge&labelColor=0d1117)](LICENSE)
 [![Website](https://img.shields.io/badge/Website-plavia.perezsystems.com-red.svg?style=for-the-badge&labelColor=0d1117)](https://plavia.perezsystems.com)
 
