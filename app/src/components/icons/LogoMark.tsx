@@ -1,16 +1,17 @@
-import markSvg from '@/assets/logo-mark.svg?raw';
+import markPng from '@/assets/plavia-mark.png';
 
-// Plavia's mark, the same file the desktop app ships, recoloured to
-// currentColor so it follows the text colour it sits in.
-const markup = markSvg.replace(/width="\d+" height="\d+"/, 'width="100%" height="100%"');
-
+/** Plavia's real mark: red→orange disc with white play, transparent corners. */
 export function LogoMark({ size = 20, className }: { size?: number; className?: string }) {
   return (
-    <span
+    <img
+      src={markPng}
+      alt=""
+      width={size}
+      height={size}
+      draggable={false}
       aria-hidden="true"
       className={className}
-      style={{ display: 'inline-flex', width: size, height: (size * 484) / 730 }}
-      dangerouslySetInnerHTML={{ __html: markup }}
+      style={{ display: 'block', width: size, height: size, objectFit: 'contain' }}
     />
   );
 }

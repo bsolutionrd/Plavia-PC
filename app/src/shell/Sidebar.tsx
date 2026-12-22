@@ -267,8 +267,7 @@ export function Sidebar() {
               close();
             }}
           >
-            {/* White on dark, as Apple's own wordmark; tints to the artist's colour on artist pages while leaving the text primary. */}
-            <LogoMark size={22} className="transition-colors duration-200 [color:var(--artist-icon,var(--systemPrimary))]" />
+            <LogoMark size={28} className="shrink-0" />
             <span className="type-[700_19px/24px] tracking-[-0.01em]">Plavia</span>
           </PrefetchLink>
         </div>

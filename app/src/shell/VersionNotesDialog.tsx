@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Dialog, DialogButton } from '@/components/Dialog';
+import { LogoMark } from '@/components/icons/LogoMark';
 import { desktop } from '@/desktop';
 import { ReleaseNotes } from './ReleaseNotes';
-
-/** Shown when the release notes carry no image of their own. */
-const FALLBACK_BANNER = 'https://raw.githubusercontent.com/kushagrasinghx/Plavia/main/Banner.png';
 
 /** Every image a body embeds: a Markdown image or an HTML `<img>`. */
 const IMAGES = /!\[[^\]]*\]\([^)]*\)|<img\b[^>]*>/gi;
@@ -54,13 +52,8 @@ export function VersionNotesDialog({ version, onClose }: { version: string; onCl
   }, []);
 
   const embedded = state.notes?.notes ? firstImage(state.notes.notes) : null;
-  // The release's own banner, then the fallback if it has none (or fails to load).
-  const banner =
-    embedded && !failedBanners.has(embedded.url)
-      ? embedded.url
-      : !failedBanners.has(FALLBACK_BANNER)
-        ? FALLBACK_BANNER
-        : null;
+  // The release's own banner when it embeds one; otherwise the real Plavia mark.
+  const banner = embedded && !failedBanners.has(embedded.url) ? embedded.url : null;
 
   const openRelease = () => {
     const url = state.notes?.releaseUrl;
@@ -88,7 +81,7 @@ export function VersionNotesDialog({ version, onClose }: { version: string; onCl
         </>
       }
     >
-      {banner && (
+      {banner ? (
         <img
           src={banner}
           alt=""
@@ -97,6 +90,12 @@ export function VersionNotesDialog({ version, onClose }: { version: string; onCl
           className="w-full rounded-[10px] object-cover"
           onError={() => setFailedBanners((failed) => new Set(failed).add(banner))}
         />
+      ) : (
+        !state.loading && (
+          <div className="grid place-items-center py-2">
+            <LogoMark size={72} />
+          </div>
+        )
       )}
       {state.notes?.notes && (
         <div className="max-h-[280px] overflow-y-auto overscroll-contain pe-1">

@@ -26,7 +26,7 @@ export function MobileTopBar() {
           }
         }}
       >
-        <LogoMark size={20} className="transition-colors duration-200 [color:var(--artist-icon,var(--systemPrimary))]" />
+        <LogoMark size={24} className="shrink-0" />
         <span>Plavia</span>
       </PrefetchLink>
       <span className="w-11" />

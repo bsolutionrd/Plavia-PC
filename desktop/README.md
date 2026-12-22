@@ -51,7 +51,7 @@ This writes the installer for the current OS to `release/`. CI (`.github/workflo
 
 A push to `main` or a pull request builds all three and keeps the installers as run artifacts. *Run workflow* does the same on any branch and adds `SHA256SUMS` and build provenance attestations. When a GitHub release is published, the workflow builds with the version from the tag (`v1.10` becomes `1.10.0`), signs where the signing secrets exist, and attaches the installers and `SHA256SUMS` to that release. A release build needs the repository secrets `VITE_PARTY_SERVER_URL` and `BITCHORD_ADDON_AUTH_URL`.
 
-The icon is `build/icon.png`, rendered from `app/public/favicon.svg` by `corepack pnpm --dir desktop icon`.
+The icon is `build/icon.png`, copied from `app/src/assets/plavia-mark.png` by `corepack pnpm --dir desktop icon`.
 
 ## Code signing
 

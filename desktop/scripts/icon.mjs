@@ -1,22 +1,30 @@
-// Renders the desktop app's icon (build/icon.png, which electron-builder turns
-// into .ico, .icns and the Linux sizes) and its tray icon (build/tray.png at
-// 16 px, with @2x and @3x for high-density screens) from the site's app icon
-// (app/public/favicon.svg). The PNG is committed; run this again only
-// when the logo changes:
+// Copies Plavia's real mark (app/src/assets/plavia-mark.png) into
+// build/icon.png (1024) and tray.png / @2x / @3x. The PNGs are committed;
+// run this again only when the logo file changes:
 //
 //   corepack pnpm --dir desktop icon
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Resvg } from '@resvg/resvg-js';
 
-const source = readFileSync(new URL('../../app/public/favicon.svg', import.meta.url), 'utf8');
-mkdirSync(new URL('../build/', import.meta.url), { recursive: true });
-const png = new Resvg(source, { fitTo: { mode: 'width', value: 1024 } }).render().asPng();
-writeFileSync(new URL('../build/icon.png', import.meta.url), png);
+const markUrl = new URL('../../app/src/assets/plavia-mark.png', import.meta.url);
+const buildDir = new URL('../build/', import.meta.url);
+mkdirSync(buildDir, { recursive: true });
+
+copyFileSync(markUrl, new URL('icon.png', buildDir));
 console.log('build/icon.png');
 
-for (const [scale, suffix] of [[1, ''], [2, '@2x'], [3, '@3x']]) {
-  const tray = new Resvg(source, { fitTo: { mode: 'width', value: 16 * scale } }).render().asPng();
-  writeFileSync(new URL(`../build/tray${suffix}.png`, import.meta.url), tray);
+const b64 = readFileSync(markUrl).toString('base64');
+for (const [scale, suffix] of [
+  [1, ''],
+  [2, '@2x'],
+  [3, '@3x'],
+]) {
+  const size = 16 * scale;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+  <image href="data:image/png;base64,${b64}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/>
+</svg>`;
+  const png = new Resvg(svg, { fitTo: { mode: 'width', value: size } }).render().asPng();
+  writeFileSync(new URL(`tray${suffix}.png`, buildDir), png);
   console.log(`build/tray${suffix}.png`);
 }
