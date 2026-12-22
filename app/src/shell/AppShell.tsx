@@ -59,7 +59,7 @@ export function AppShell() {
   useEffect(() => startLivePresence(), []);
   // Desktop app: mirror settings into the user's Music folder config file.
   useEffect(() => startConfigSync(), []);
-  // Desktop app: BitChord Connect, phones running BitChord on this network.
+  // Desktop app: Plavia Connect, phones running Plavia on this network.
   useEffect(() => startConnect(), []);
   // Desktop app: persist & restore last played track + timestamp (local or YouTube account).
   useDesktopPlaybackSync(navigate);
@@ -107,8 +107,8 @@ export function AppShell() {
   if (mobile) {
     banner = (
       <Banner
-        title="BitChord is better in the app."
-        detail="Phone browsers can’t run the BitChord extension. The Android app has everything."
+        title="Plavia is better in the app."
+        detail="Phone browsers can’t run the Plavia extension. The Android app has everything."
         action={
           <a className={bannerButtonClass} href={config.androidAppUrl} target="_blank" rel="noreferrer">
             Get the App
@@ -119,7 +119,7 @@ export function AppShell() {
   } else if (extension.state === 'missing' && !bannerDismissed) {
     banner = (
       <Banner
-        title="Play YouTube Music with the BitChord extension."
+        title="Play YouTube Music with the Plavia extension."
         detail="Playback, YouTube Music sign-in, Spotify and Discord need the extension. Addons and lyrics work without it."
         action={
           <PrefetchLink className={bannerButtonClass} to="/extension">

@@ -38,8 +38,8 @@ import {
 declare const __ADDON_AUTH_URL__: string;
 const AUTH_URL = (process.env.BITCHORD_ADDON_AUTH_URL || __ADDON_AUTH_URL__).trim().replace(/\/+$/, '');
 
-const TOKEN_HEADER = 'X-BitChord-Token';
-const PROOF_HEADER = 'X-BitChord-Proof';
+const TOKEN_HEADER = 'X-Plavia-Token';
+const PROOF_HEADER = 'X-Plavia-Proof';
 const PROOF_CONTEXT = 'bitchord-addon-proof/v1';
 const DESKTOP_CONTEXT = 'bitchord-desktop-attest/v1';
 
@@ -190,12 +190,12 @@ async function currentSession(rejectedToken: string | null): Promise<Session> {
         fresh = await attest();
       } catch (error) {
         if (error instanceof AttestRefused) {
-          console.warn(`BitChord: addon auth: ${error.message}`);
+          console.warn(`Plavia: addon auth: ${error.message}`);
           refusal = { message: error.message, untilMs: Date.now() + error.backoffMs, transient: false };
         } else {
-          console.warn('BitChord: addon auth: the verification service didn’t answer', error);
+          console.warn('Plavia: addon auth: the verification service didn’t answer', error);
           refusal = {
-            message: 'Couldn’t reach BitChord’s addon verification service',
+            message: 'Couldn’t reach Plavia’s addon verification service',
             untilMs: Date.now() + TRANSIENT_BACKOFF_MS,
             transient: true,
           };
@@ -219,7 +219,7 @@ async function currentSession(rejectedToken: string | null): Promise<Session> {
 
 /** One call to the auth service. Its refusals are AttestRefused; anything else is transient. */
 async function service(path: string, init?: RequestInit): Promise<unknown> {
-  if (!AUTH_URL) throw new AttestRefused('This build of BitChord has no addon verification service configured');
+  if (!AUTH_URL) throw new AttestRefused('This build of Plavia has no addon verification service configured');
   const response = await net.fetch(`${AUTH_URL}${path}`, {
     ...init,
     headers: { Accept: 'application/json', ...(init?.body ? { 'Content-Type': 'application/json' } : {}) },
@@ -236,10 +236,10 @@ async function service(path: string, init?: RequestInit): Promise<unknown> {
     // Not JSON: the status says enough.
   }
   if (response.status === 404) {
-    throw new AttestRefused('BitChord’s addon verification service doesn’t support the desktop app yet');
+    throw new AttestRefused('Plavia’s addon verification service doesn’t support the desktop app yet');
   }
   throw new AttestRefused(
-    `BitChord couldn’t verify this computer: ${error.message || `HTTP ${response.status}`}`,
+    `Plavia couldn’t verify this computer: ${error.message || `HTTP ${response.status}`}`,
     error.error === 'outdated_app' ? TRANSIENT_BACKOFF_MS : REFUSED_BACKOFF_MS,
   );
 }
@@ -273,7 +273,7 @@ async function attest(): Promise<Session> {
       version: app.getVersion(),
     }),
   })) as { token: string; expiresAt: number };
-  console.info(`BitChord: addon auth: verified until ${new Date(answer.expiresAt).toISOString()}`);
+  console.info(`Plavia: addon auth: verified until ${new Date(answer.expiresAt).toISOString()}`);
   return { token: answer.token, expiresAtMs: answer.expiresAt, key: privateKey, tokenHash: b64url(sha256(answer.token)) };
 }
 
@@ -304,7 +304,7 @@ function proof(s: Session, host: string): string {
 async function authHeaders(url: URL, rejectedToken: string | null): Promise<Record<string, string>> {
   const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
   if (url.protocol !== 'https:' && !loopback) {
-    throw new AddonError('This addon asks for BitChord verification but isn’t using HTTPS', 'unauthenticated');
+    throw new AddonError('This addon asks for Plavia verification but isn’t using HTTPS', 'unauthenticated');
   }
   const s = await currentSession(rejectedToken);
   return { [TOKEN_HEADER]: s.token, [PROOF_HEADER]: proof(s, normalizeHost(url.hostname)) };
@@ -312,8 +312,8 @@ async function authHeaders(url: URL, rejectedToken: string | null): Promise<Reco
 
 function rejectionMessage(code: string | null): string {
   if (code === 'stale_proof') return 'This addon rejected the request because its clock, or this computer’s, is wrong';
-  if (code === 'unavailable') return 'This addon couldn’t check BitChord’s verification right now';
-  return `This addon didn’t accept BitChord’s verification${code ? ` (${code})` : ''}`;
+  if (code === 'unavailable') return 'This addon couldn’t check Plavia’s verification right now';
+  return `This addon didn’t accept Plavia’s verification${code ? ` (${code})` : ''}`;
 }
 
 function authState(): AddonAuthState {
@@ -327,7 +327,7 @@ function authState(): AddonAuthState {
 
 // ---- Addon requests --------------------------------------------------------------
 
-const USER_AGENT = () => `BitChord/v${app.getVersion()} (desktop; ${process.platform})`;
+const USER_AGENT = () => `Plavia/v${app.getVersion()} (desktop; ${process.platform})`;
 
 /**
  * One addon GET. A `401` carrying `WWW-Authenticate: BitChord` is the addon
@@ -369,7 +369,7 @@ async function addonFetch(params: AddonFetchParams): Promise<AddonFetchResult> {
       throw new AddonError(timedOut ? 'The addon didn’t answer in time' : `Couldn’t reach the addon: ${String(error)}`, 'network');
     }
     const challenge = response.status === 401 ? response.headers.get('www-authenticate') : null;
-    if (challenge && /^\s*BitChord/i.test(challenge)) {
+    if (challenge && /^\s*Plavia/i.test(challenge)) {
       const code = /error="([^"]*)"/.exec(challenge)?.[1] ?? null;
       await response.body?.cancel().catch(() => {});
       if (authRetries >= 2) throw new AddonError(rejectionMessage(code), 'unauthenticated');
@@ -579,7 +579,7 @@ export function createAddonMediaHandler(pageOrigin: string): (request: Request) 
     } catch (error) {
       signal?.removeEventListener('abort', onPreAbort);
       if (abort.signal.aborted || signal?.aborted) return new Response(null, { status: 499, headers: cors });
-      console.warn(`BitChord: addon media fetch failed for ${source.host}`, error);
+      console.warn(`Plavia: addon media fetch failed for ${source.host}`, error);
       return new Response(null, { status: 502, headers: cors });
     }
   };

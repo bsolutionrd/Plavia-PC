@@ -4,7 +4,7 @@ import { desktop } from '@/desktop';
 import { ReleaseNotes } from './ReleaseNotes';
 
 /** Shown when the release notes carry no image of their own. */
-const FALLBACK_BANNER = 'https://raw.githubusercontent.com/kushagrasinghx/BitChord/main/Banner.png';
+const FALLBACK_BANNER = 'https://raw.githubusercontent.com/kushagrasinghx/Plavia/main/Banner.png';
 
 /** Every image a body embeds: a Markdown image or an HTML `<img>`. */
 const IMAGES = /!\[[^\]]*\]\([^)]*\)|<img\b[^>]*>/gi;
@@ -35,7 +35,7 @@ interface VersionNotes {
  * "What's new" for the running version, opened from its number in Settings'
  * footer: the GitHub release notes for this exact version, read by the
  * desktop's main process (desktop/src/updates.ts), under the release's own
- * banner image (or BitChord's when the notes have none).
+ * banner image (or Plavia's when the notes have none).
  */
 export function VersionNotesDialog({ version, onClose }: { version: string; onClose: () => void }) {
   const [state, setState] = useState<{ loading: boolean; notes: VersionNotes | null }>({ loading: true, notes: null });
@@ -70,7 +70,7 @@ export function VersionNotesDialog({ version, onClose }: { version: string; onCl
 
   return (
     <Dialog
-      title={`BitChord ${version}`}
+      title={`Plavia ${version}`}
       description={
         state.loading
           ? 'Looking up what changed in this version…'

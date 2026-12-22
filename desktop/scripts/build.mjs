@@ -21,7 +21,7 @@ const vitePath = createRequire(`${appDir}package.json`).resolve('vite');
 const { loadEnv } = await import(pathToFileURL(vitePath).href);
 const appEnv = { ...loadEnv('production', appDir, 'BITCHORD_'), ...process.env };
 const addonAuthUrl = (appEnv.BITCHORD_ADDON_AUTH_URL ?? '').trim();
-if (!addonAuthUrl) console.warn('BITCHORD_ADDON_AUTH_URL is not set (app/.env.local): addons that ask for BitChord auth won’t work in this build.');
+if (!addonAuthUrl) console.warn('BITCHORD_ADDON_AUTH_URL is not set (app/.env.local): addons that ask for Plavia auth won’t work in this build.');
 
 if (process.argv.includes('--with-app')) {
   // app's own Vite, with its own config (and its check for the party server).

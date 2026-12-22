@@ -1,10 +1,10 @@
 {
-  "name": "@bitchord/desktop",
+  "name": "@plavia/desktop",
   "private": true,
   "version": "1.11.0",
-  "description": "BitChord for Windows, macOS and Linux",
-  "author": "Kushagra Singh",
-  "homepage": "https://bitchord.in",
+  "description": "Plavia for Windows, macOS and Linux",
+  "author": "Black Solution",
+  "homepage": "https://plavia.perezsystems.com",
   "main": "out/main.cjs",
   "scripts": {
     "build": "node scripts/build.mjs",

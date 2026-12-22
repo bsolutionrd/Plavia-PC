@@ -10,7 +10,7 @@ import { queryClient } from '@/lib/queryClient';
  * with the extension; this is just the app's window behaviour.
  */
 export interface DesktopSettings {
-  /** Closing the window keeps BitChord running in the system tray (the menu bar on macOS). */
+  /** Closing the window keeps Plavia running in the system tray (the menu bar on macOS). */
   closeToTray: boolean;
   /** Experimental Windows WASAPI Exclusive direct pass-through for external DACs / speakers. */
   bitPerfectAudio?: boolean;
@@ -196,15 +196,15 @@ interface DesktopApi {
     root(): Promise<string>;
   };
   downloads?: {
-    /** Saves into Music/BitChord/songs; the full path, or null when refused. */
+    /** Saves into Music/Plavia/songs; the full path, or null when refused. */
     save(name: string, extension: string, bytes: Uint8Array): Promise<string | null>;
-    /** Saves lyrics (`.ttml` or `.lrc`) into Music/BitChord/lyrics; the full path, or null when refused. */
+    /** Saves lyrics (`.ttml` or `.lrc`) into Music/Plavia/lyrics; the full path, or null when refused. */
     saveLyrics?(name: string, extension: 'ttml' | 'lrc', content: string): Promise<string | null>;
-    /** Reads sidecar lyrics (`.ttml` or `.lrc`) saved in Music/BitChord/lyrics for a downloaded track path. */
+    /** Reads sidecar lyrics (`.ttml` or `.lrc`) saved in Music/Plavia/lyrics for a downloaded track path. */
     readLyrics?(path: string): Promise<{ ext: 'ttml' | 'lrc'; content: string } | null>;
-    /** Saves animated cover art (`.mp4` / `.ts`) into Music/BitChord/thumbnails; the full path, or null when refused. */
+    /** Saves animated cover art (`.mp4` / `.ts`) into Music/Plavia/thumbnails; the full path, or null when refused. */
     saveAnimatedArt?(name: string, extension: string, bytes: Uint8Array): Promise<string | null>;
-    /** Looks up saved animated art in Music/BitChord/thumbnails by song path, album, or title/artist. */
+    /** Looks up saved animated art in Music/Plavia/thumbnails by song path, album, or title/artist. */
     findAnimatedArt?(query: {
       songPath?: string | null;
       title?: string | null;
@@ -213,7 +213,7 @@ interface DesktopApi {
     }): Promise<{ fileName: string; ext: string; url: string } | null>;
     /** Whether a saved song file still exists on disk. */
     exists?(path: string): Promise<boolean>;
-    /** Lists saved songs on disk inside Music/BitChord/songs. */
+    /** Lists saved songs on disk inside Music/Plavia/songs. */
     list?(): Promise<ListedDownloadFile[]>;
     /** Removes a saved song file (and matching sidecar lyrics) from disk. */
     remove?(path: string): Promise<boolean>;
@@ -270,7 +270,7 @@ interface DesktopApi {
     notes?(): Promise<{ version: string; notes: string | null; releaseUrl: string | null } | null>;
     onChange(callback: (snapshot: UpdateSnapshot) => void): () => void;
   };
-  /** BitChord Connect: phones running BitChord on this network (desktop/src/connect). */
+  /** Plavia Connect: phones running Plavia on this network (desktop/src/connect). */
   connect?: {
     snapshot(): Promise<ConnectSnapshot | null>;
     set(change: { enabled?: boolean; name?: string | null; form?: 'laptop' | 'desktop' }): Promise<ConnectSnapshot | null>;
@@ -283,7 +283,7 @@ interface DesktopApi {
   };
 }
 
-/** A release of TeamBitChord/BitChord-PC newer than this app (desktop/src/updateRelease.ts). */
+/** A release of bsolutionrd/Plavia-PC newer than this app (desktop/src/updateRelease.ts). */
 export interface AvailableUpdate {
   version: string;
   releaseUrl: string;

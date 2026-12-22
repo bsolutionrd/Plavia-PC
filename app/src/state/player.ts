@@ -866,7 +866,7 @@ export function syncPartyMixing(): void {
 }
 const intent = () => partyHooks?.onIntent();
 
-// ---- BitChord Connect (connect/session.ts) ---------------------------------------------
+// ---- Plavia Connect (connect/session.ts) ---------------------------------------------
 //
 // While a phone is the one playing and this computer its remote, a song picked
 // here plays there: [remoteHooks] takes it before the local player does.
@@ -1418,7 +1418,7 @@ async function startAt(
       index: at,
       nowPlaying: { ...hintOf(entry.track), title: entry.track.title || 'Can’t play this here yet' },
       status: 'error',
-      error: 'YouTube playback needs the BitChord extension.',
+      error: 'YouTube playback needs the Plavia extension.',
     });
     return;
   }
@@ -2630,7 +2630,7 @@ export const partyPlayer = {
   },
 };
 
-// ---- BitChord Connect's door: a phone handing its music to this computer ----------------
+// ---- Plavia Connect's door: a phone handing its music to this computer ----------------
 
 export const connectPlayer = {
   /** Plays [tracks] from [index] at [startSec]; starts it only when [play]. */

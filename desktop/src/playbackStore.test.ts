@@ -45,7 +45,7 @@ describe('playbackStore', () => {
 
     playbackFlush();
 
-    const file = join(musicDir, 'BitChord', 'config', 'playback.json');
+    const file = join(musicDir, 'Plavia', 'config', 'playback.json');
     const disk = JSON.parse(readFileSync(file, 'utf8'));
     expect(disk.track.videoId).toBe('dQw4w9WgXcQ');
     expect(disk.positionSec).toBe(74.5);
@@ -77,18 +77,18 @@ describe('playbackStore', () => {
       savedAt: 1700000001000,
     });
 
-    const file = join(musicDir, 'BitChord', 'config', 'playback.json');
+    const file = join(musicDir, 'Plavia', 'config', 'playback.json');
     const disk = JSON.parse(readFileSync(file, 'utf8'));
     expect(disk.accountId).toBe('0:own');
     expect(disk.positionSec).toBe(42);
   });
 
-  it('falls back to userData/config/playback.json when Music/BitChord/config cannot be created', async () => {
+  it('falls back to userData/config/playback.json when Music/Plavia/config cannot be created', async () => {
     const { writeFileSync } = await import('node:fs');
     const { mkdirSync } = await import('node:fs');
-    mkdirSync(join(musicDir, 'BitChord'), { recursive: true });
-    // Block Music/BitChord/config with a file so primary write fails.
-    writeFileSync(join(musicDir, 'BitChord', 'config'), 'blocked');
+    mkdirSync(join(musicDir, 'Plavia'), { recursive: true });
+    // Block Music/Plavia/config with a file so primary write fails.
+    writeFileSync(join(musicDir, 'Plavia', 'config'), 'blocked');
 
     vi.resetModules();
     const fresh = await import('./playbackStore');

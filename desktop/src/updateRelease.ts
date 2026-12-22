@@ -4,12 +4,12 @@
  * of its installers this machine takes. updates.ts does the fetching,
  * downloading and installing.
  *
- * Releases come from this repository only (TeamBitChord/BitChord-PC): the
- * Android app's releases in kushagrasinghx/BitChord carry their own
- * version numbers and never a desktop installer to update to.
+ * Releases come from this repository only (bsolutionrd/Plavia-PC): mobile
+ * Plavia releases live elsewhere and never ship a desktop installer to
+ * update to.
  */
 
-export const UPDATE_REPO = 'TeamBitChord/BitChord-PC';
+export const UPDATE_REPO = 'bsolutionrd/Plavia-PC';
 export const LATEST_RELEASE_API = `https://api.github.com/repos/${UPDATE_REPO}/releases/latest`;
 export const RELEASES_PAGE = `https://github.com/${UPDATE_REPO}/releases/latest`;
 
@@ -105,7 +105,7 @@ export function pickAsset(assets: unknown, kind: InstallKind, arch: string): Upd
 }
 
 /**
- * The numeric version a release tag names: 'v1.11', 'BitChord v1.11' and
+ * The numeric version a release tag names: 'v1.11', 'Plavia v1.11' and
  * '1.11.0' all give [1, 11] / [1, 11, 0]. Null when the tag names no number.
  */
 export function tagVersion(tag: string): number[] | null {

@@ -16,7 +16,7 @@ import { FileStorage } from './storage';
 import { configSet } from './configStore';
 
 /**
- * Closing the window can keep BitChord running in the system tray (the menu
+ * Closing the window can keep Plavia running in the system tray (the menu
  * bar on macOS), still playing; the tray icon brings it back or quits. On by
  * default; the site's Settings page turns it off (app/src/desktop.ts).
  */
@@ -210,9 +210,9 @@ export function sameTrayState(a: TrayPlaybackState, b: TrayPlaybackState): boole
 }
 
 export function formatTrayTooltip(state: TrayPlaybackState): string {
-  if (!state.hasTrack || !state.title) return 'BitChord';
+  if (!state.hasTrack || !state.title) return 'Plavia';
   const summary = state.artist ? `${state.title} — ${state.artist}` : state.title;
-  return `${truncateText(summary, 96)} • BitChord`;
+  return `${truncateText(summary, 96)} • Plavia`;
 }
 
 export function computeTrayPopupBounds(
@@ -280,7 +280,7 @@ export function buildTrayMenuTemplate(
     },
     { label: state.muted ? 'Unmute' : 'Mute', type: 'checkbox', checked: state.muted, click: () => callbacks.onAction('toggleMute') },
     { type: 'separator' },
-    { label: 'Open BitChord', click: callbacks.onShow },
+    { label: 'Open Plavia', click: callbacks.onShow },
   );
 
   if (callbacks.windowVisible) {
@@ -289,7 +289,7 @@ export function buildTrayMenuTemplate(
 
   items.push(
     { type: 'separator' },
-    { label: 'Quit BitChord', click: callbacks.onQuit },
+    { label: 'Quit Plavia', click: callbacks.onQuit },
   );
 
   return items;
@@ -340,7 +340,7 @@ export function resolveTrayRpc(raw: unknown): void {
 function callMainTrayRpc(payload: { type: 'getPlaylists' } | { type: 'addToPlaylist'; playlistId: string }): Promise<unknown> {
   const win = trayWindowGetter?.();
   if (!win || win.isDestroyed()) {
-    return Promise.resolve({ ok: false, playlists: [], error: 'BitChord window is not ready' });
+    return Promise.resolve({ ok: false, playlists: [], error: 'Plavia window is not ready' });
   }
   const id = nextRpcId++;
   return new Promise((resolve) => {
@@ -507,8 +507,8 @@ function buildTray(getWindow: () => BrowserWindow | null, create: () => void): T
   refreshTrayMenu();
   ensureTrayPopup();
 
-  // Left click restores BitChord on Windows/Linux (or toggles the glass menu on macOS);
-  // right click always opens the custom BitChord glass tray menu.
+  // Left click restores Plavia on Windows/Linux (or toggles the glass menu on macOS);
+  // right click always opens the custom Plavia glass tray menu.
   icon.on('click', () => {
     if (process.platform === 'darwin') {
       toggleTrayPopup();
@@ -599,8 +599,8 @@ export function closeToTray(window: BrowserWindow, event: Electron.Event): void 
     if (seen || process.platform !== 'win32' || !tray) return;
     tray.displayBalloon({
       iconType: 'info',
-      title: 'BitChord is still running',
-      content: 'Music keeps playing. Click the tray icon to bring BitChord back, or right-click it to quit.',
+      title: 'Plavia is still running',
+      content: 'Music keeps playing. Click the tray icon to bring Plavia back, or right-click it to quit.',
     });
     await settingsStore().set({ trayHintShown: true });
   })();

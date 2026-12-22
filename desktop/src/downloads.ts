@@ -7,8 +7,8 @@ import { ensureAppFolders } from './appPaths';
 import { readEmbeddedCover, readMediaTags, type EmbeddedCover, type MediaFileTags } from './mediaTags';
 
 /**
- * Saved songs land in `Music/BitChord/songs` and matching lyrics land in
- * `Music/BitChord/lyrics`. The page sends a name and bytes/text; filenames are
+ * Saved songs land in `Music/Plavia/songs` and matching lyrics land in
+ * `Music/Plavia/lyrics`. The page sends a name and bytes/text; filenames are
  * sanitised here and only files inside those folders can be revealed.
  */
 const MAX_BYTES = 1024 * 1024 * 1024;
@@ -40,7 +40,7 @@ export function cleanFileName(name: string): string {
   return /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(cleaned) || !cleaned ? 'Track' : cleaned;
 }
 
-/** Writes [bytes] as [name].[extension] into `BitChord/songs` and returns its full path, or null if refused. */
+/** Writes [bytes] as [name].[extension] into `Plavia/songs` and returns its full path, or null if refused. */
 export async function saveDownload(name: unknown, extension: unknown, bytes: unknown): Promise<string | null> {
   if (typeof name !== 'string' || typeof extension !== 'string' || !(bytes instanceof Uint8Array)) return null;
   const ext = `.${extension.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
@@ -53,7 +53,7 @@ export async function saveDownload(name: unknown, extension: unknown, bytes: unk
   return path;
 }
 
-/** Writes [content] as [name].[extension] (`.ttml` or `.lrc`) into `BitChord/lyrics`. */
+/** Writes [content] as [name].[extension] (`.ttml` or `.lrc`) into `Plavia/lyrics`. */
 export async function saveLyrics(name: unknown, extension: unknown, content: unknown): Promise<string | null> {
   if (typeof name !== 'string' || typeof extension !== 'string' || typeof content !== 'string') return null;
   const ext = `.${extension.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
@@ -67,7 +67,7 @@ export async function saveLyrics(name: unknown, extension: unknown, content: unk
   return path;
 }
 
-/** Writes [bytes] as [name].[extension] animated cover video into `BitChord/thumbnails`. */
+/** Writes [bytes] as [name].[extension] animated cover video into `Plavia/thumbnails`. */
 export async function saveAnimatedArt(name: unknown, extension: unknown, bytes: unknown): Promise<string | null> {
   if (typeof name !== 'string' || typeof extension !== 'string' || !(bytes instanceof Uint8Array)) return null;
   const ext = `.${extension.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
@@ -92,7 +92,7 @@ function isInside(parent: string, target: string, allowed: Set<string>): boolean
   );
 }
 
-/** Shows [path] in the file manager, if it's a saved song, lyrics, or animated art file; otherwise opens `BitChord/songs`. */
+/** Shows [path] in the file manager, if it's a saved song, lyrics, or animated art file; otherwise opens `Plavia/songs`. */
 export function revealDownload(path: unknown): boolean {
   const songs = songsDir();
   const lyrics = lyricsDir();
@@ -112,7 +112,7 @@ export function revealDownload(path: unknown): boolean {
   return false;
 }
 
-/** Whether [path] still points to an existing downloaded song inside `BitChord/songs`. */
+/** Whether [path] still points to an existing downloaded song inside `Plavia/songs`. */
 export function downloadExists(path: unknown): boolean {
   if (typeof path !== 'string') return false;
   return isInside(songsDir(), normalize(path), AUDIO_EXTENSIONS);
@@ -186,7 +186,7 @@ async function resolveLocalDirFile(
   };
 }
 
-/** Validates and resolves a downloaded audio file inside `BitChord/songs` for streaming playback. */
+/** Validates and resolves a downloaded audio file inside `Plavia/songs` for streaming playback. */
 export function resolveLocalAudioFile(fileName: unknown): Promise<ResolvedLocalAudio | null> {
   return resolveLocalDirFile(songsDir(), AUDIO_EXTENSIONS, AUDIO_MIME_BY_EXT, fileName);
 }
@@ -357,7 +357,7 @@ function matchAlbumThumb(thumbs: IndexedThumb[], album: string, artist: string):
   return fallback;
 }
 
-/** Looks up saved animated cover art by track stem or embedded/named album metadata in `BitChord/thumbnails`. */
+/** Looks up saved animated cover art by track stem or embedded/named album metadata in `Plavia/thumbnails`. */
 export async function findAnimatedArt(query: unknown): Promise<FoundAnimatedArt | null> {
   if (!query || typeof query !== 'object') return null;
   const q = query as AnimatedArtLookupQuery;
@@ -423,7 +423,7 @@ export async function findAnimatedArt(query: unknown): Promise<FoundAnimatedArt 
   return null;
 }
 
-/** Reads embedded cover art for a file inside `BitChord/songs`, guarding against path traversal. */
+/** Reads embedded cover art for a file inside `Plavia/songs`, guarding against path traversal. */
 export async function readDownloadCover(fileName: unknown): Promise<EmbeddedCover | null> {
   if (typeof fileName !== 'string' || !fileName || basename(fileName) !== fileName) return null;
   const songs = songsDir();
@@ -432,7 +432,7 @@ export async function readDownloadCover(fileName: unknown): Promise<EmbeddedCove
   return readEmbeddedCover(target);
 }
 
-/** Lists every audio file stored in `BitChord/songs` with embedded tags, duration, cover, and sidecar flags. */
+/** Lists every audio file stored in `Plavia/songs` with embedded tags, duration, cover, and sidecar flags. */
 export async function listDownloads(): Promise<ListedDownloadFile[]> {
   const songs = songsDir();
   const lyrics = lyricsDir();
@@ -476,7 +476,7 @@ export async function listDownloads(): Promise<ListedDownloadFile[]> {
   return results.filter((item): item is ListedDownloadFile => item !== null).sort((a, b) => b.mtimeMs - a.mtimeMs);
 }
 
-/** Reads sidecar lyrics (`.ttml` or `.lrc`) saved alongside a downloaded song in `BitChord/lyrics`. */
+/** Reads sidecar lyrics (`.ttml` or `.lrc`) saved alongside a downloaded song in `Plavia/lyrics`. */
 export async function readLyrics(songPath: unknown): Promise<{ ext: 'ttml' | 'lrc'; content: string } | null> {
   if (typeof songPath !== 'string' || !songPath) return null;
   const target = normalize(songPath);
@@ -492,7 +492,7 @@ export async function readLyrics(songPath: unknown): Promise<{ ext: 'ttml' | 'lr
   return null;
 }
 
-/** Deletes [path] from `BitChord/songs` along with unshared lyrics and animated art sidecars. */
+/** Deletes [path] from `Plavia/songs` along with unshared lyrics and animated art sidecars. */
 export async function deleteDownload(path: unknown): Promise<boolean> {
   if (typeof path !== 'string') return false;
   const target = normalize(path);

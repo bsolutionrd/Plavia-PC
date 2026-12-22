@@ -4,7 +4,7 @@ import os from 'node:os';
 import { CONNECT_SERVICE } from '@bitchord/shared/connect';
 
 /**
- * Finding phones running BitChord on this computer's networks.
+ * Finding phones running Plavia on this computer's networks.
  *
  * **mDNS, two ways.** A query for `_bitchord._tcp.local` goes out from an
  * ephemeral port on every IPv4 interface. RFC 6762 §6.7 has a responder answer
@@ -71,7 +71,7 @@ function askUnicast(address: string, port: number, query: Buffer, waitMs: number
       resolve();
     };
     socket.on('error', (error) => {
-      console.warn(`BitChord: Connect mDNS on ${address} failed:`, error);
+      console.warn(`Plavia: Connect mDNS on ${address} failed:`, error);
       done();
     });
     socket.on('message', (packet, rinfo) => collect(packet, rinfo.address));
@@ -127,7 +127,7 @@ function askMulticast(port: number, query: Buffer, waitMs: number, collect: Coll
       // Once per process, not once per scan: a machine without the port logs once.
       if (!multicastFailure) {
         multicastFailure = String(error);
-        console.warn(`BitChord: Connect mDNS multicast on ${port} unavailable:`, error);
+        console.warn(`Plavia: Connect mDNS multicast on ${port} unavailable:`, error);
       }
       done();
     });
@@ -374,7 +374,7 @@ export function parseResponse(packet: Buffer, from: string): Found[] {
     // A malformed datagram must not take discovery down, but it must not be
     // invisible either: a packet that never parses looks exactly like a phone
     // that never answered.
-    console.warn('BitChord: Connect mDNS response could not be parsed:', error);
+    console.warn('Plavia: Connect mDNS response could not be parsed:', error);
     return [];
   }
 }

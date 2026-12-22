@@ -29,7 +29,7 @@ import { connectPlayer, getAudio, getPlayhead, setRemoteHooks, usePlayer } from 
 import { toast } from '@/state/toast';
 
 /**
- * BitChord Connect in the page: phones running BitChord on this network
+ * Plavia Connect in the page: phones running Plavia on this network
  * (found and kept connected by the desktop's main process, connect/manager.ts),
  * and what this computer does with them.
  *

@@ -148,7 +148,7 @@ function loadNativeAddon(): NativeWasapiModule | null {
     nativeCache = req(target) as NativeWasapiModule;
     return nativeCache;
   } catch (error) {
-    console.warn(`BitChord: failed to load native audio addon at ${target}:`, error);
+    console.warn(`Plavia: failed to load native audio addon at ${target}:`, error);
     nativeCache = null;
     return null;
   }
@@ -200,7 +200,7 @@ export function listExclusiveDevices(): ExclusiveOutputDevice[] {
   try {
     return mod.listDevices();
   } catch (error) {
-    console.warn('BitChord: listExclusiveDevices failed:', error);
+    console.warn('Plavia: listExclusiveDevices failed:', error);
     return [];
   }
 }
@@ -303,7 +303,7 @@ function closeStreamProxy(): void {
 
 async function openLoopbackHttpProxy(remoteUrl: string): Promise<string> {
   closeStreamProxy();
-  const userAgent = `BitChord/v${app.getVersion()} (desktop; ${process.platform})`;
+  const userAgent = `Plavia/v${app.getVersion()} (desktop; ${process.platform})`;
   const server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
     const abort = new AbortController();
     res.on('close', () => abort.abort());

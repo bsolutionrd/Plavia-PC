@@ -155,7 +155,7 @@ function useMotionAllowed(): boolean {
 
 const QUERY = { staleTime: Infinity, gcTime: 30 * 60_000, retry: false } as const;
 
-/** Apple's animated sleeve for a track, preferring saved local animated art in BitChord/thumbnails. */
+/** Apple's animated sleeve for a track, preferring saved local animated art in Plavia/thumbnails. */
 export function useTrackMotion(
   title: string | null | undefined,
   artist: string | null | undefined,
@@ -185,7 +185,7 @@ export function useTrackMotion(
   return allowed ? (query.data ?? null) : null;
 }
 
-/** Apple's animated cover for an album page, preferring saved local animated art in BitChord/thumbnails. */
+/** Apple's animated cover for an album page, preferring saved local animated art in Plavia/thumbnails. */
 export function useAlbumMotion(album: string | null | undefined, artist: string | null | undefined) {
   const allowed = useMotionAllowed();
   const query = useQuery({

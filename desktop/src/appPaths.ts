@@ -7,7 +7,7 @@ export const DEV = process.argv.includes('--dev');
 
 /** The app's own folder in the user's Music directory. */
 export function appRoot(): string {
-  return join(app.getPath('music'), DEV ? 'BitChord-Dev' : 'BitChord');
+  return join(app.getPath('music'), DEV ? 'Plavia-Dev' : 'Plavia');
 }
 
 /** The subfolders created inside it on first run. */
@@ -44,7 +44,7 @@ function configPaths(fileName: string): string[] {
   return primary === fallback ? [primary] : [primary, fallback];
 }
 
-/** Reads [fileName] from `Music/BitChord/config` or the `userData/config` fallback, picking the newer copy. */
+/** Reads [fileName] from `Music/Plavia/config` or the `userData/config` fallback, picking the newer copy. */
 export function readConfigJson(fileName: string): unknown {
   let newest: { mtimeMs: number; value: unknown } | undefined;
   for (const file of configPaths(fileName)) {
@@ -60,7 +60,7 @@ export function readConfigJson(fileName: string): unknown {
 }
 
 /**
- * Writes [data] as JSON to `Music/BitChord/config/[fileName]`, falling back to
+ * Writes [data] as JSON to `Music/Plavia/config/[fileName]`, falling back to
  * `userData/config/[fileName]` when the Music folder is blocked (e.g. Windows
  * Controlled Folder Access). Logs instead of throwing into timer callbacks.
  */
@@ -75,5 +75,5 @@ export function writeConfigJson(fileName: string, data: unknown): void {
       lastError = error;
     }
   }
-  console.error(`BitChord: failed saving ${fileName}`, lastError);
+  console.error(`Plavia: failed saving ${fileName}`, lastError);
 }

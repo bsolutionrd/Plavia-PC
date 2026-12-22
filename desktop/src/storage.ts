@@ -69,7 +69,7 @@ export class FileStorage {
     try {
       writeFileAtomic(this.file, JSON.stringify(this.data));
     } catch (error) {
-      console.error(`BitChord: failed saving ${this.file}`, error);
+      console.error(`Plavia: failed saving ${this.file}`, error);
     }
   }
 
@@ -81,7 +81,7 @@ export class FileStorage {
       try {
         listener(changes, 'local');
       } catch (error) {
-        console.error('BitChord: storage listener', error);
+        console.error('Plavia: storage listener', error);
       }
     }
   }

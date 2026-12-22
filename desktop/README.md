@@ -1,4 +1,4 @@
-# BitChord Desktop
+# Plavia Desktop
 
 The web player (`app`) as an app for Windows, macOS and Linux, built with Electron. It needs no browser extension: the main process does the extension's work itself.
 
@@ -86,11 +86,11 @@ Every release, and every *Run workflow*, gets `SHA256SUMS` and a GitHub build pr
 
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing
-gh attestation verify BitChord-1.11.0-win-x64.exe -R TeamBitChord/BitChord-PC
+gh attestation verify Plavia-1.11.0-win-x64.exe -R bsolutionrd/Plavia-PC
 ```
 
 ### Running an unsigned build
 
 - **Windows**: SmartScreen warns on first run. Choose *More info*, then *Run anyway*. A signed installer still warns until it has built up download reputation.
-- **macOS**: Gatekeeper blocks the first launch. Right-click the app, choose *Open*, or run `xattr -cr /Applications/BitChord.app`.
+- **macOS**: Gatekeeper blocks the first launch. Right-click the app, choose *Open*, or run `xattr -cr /Applications/Plavia.app`.
 - **Linux**: Linux has no OS signing. On distributions that restrict unprivileged user namespaces (Ubuntu 24.04 and later), the AppImage may refuse to start. In that case, use the .deb, or start the AppImage with `--no-sandbox`.

@@ -1,9 +1,9 @@
-# BitChord desktop: Windows (NSIS installer), macOS (DMG, Apple silicon and
+# Plavia desktop: Windows (NSIS installer), macOS (DMG, Apple silicon and
 # Intel) and Linux (AppImage and .deb). Built in CI by
 # .github/workflows/desktop.yml, one runner per OS.
-appId: in.bitchord.desktop
-productName: BitChord
-copyright: Copyright © Kushagra Singh
+appId: com.music.plavia.desktop
+productName: Plavia
+copyright: Copyright © Black Solution / bsolutionrd
 directories:
   output: release
   buildResources: build
@@ -47,11 +47,11 @@ mac:
   gatekeeperAssess: false
 
 linux:
-  # The package name (@bitchord/desktop) can't name a file; Linux programs are lowercase.
-  executableName: bitchord
+  # The package name (@plavia/desktop) can't name a file; Linux programs are lowercase.
+  executableName: plavia
   category: AudioVideo;Audio;Player
-  maintainer: Kushagra Singh
-  synopsis: Music player for YouTube Music
+  maintainer: Black Solution <bsolutionrd>
+  synopsis: Plavia — music player for YouTube Music
   target:
     - target: AppImage
       arch: [x64]

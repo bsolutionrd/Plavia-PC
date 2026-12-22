@@ -202,7 +202,7 @@ function makeFakeAudio(): HTMLAudioElement {
 describe('local download playback & transitions', () => {
   it('plays locally downloaded track without touching network or Shaka, then transitions cleanly to a stream and back', async () => {
     useDownloads.setState({
-      downloaded: { 'yt-local': 'C:\\Music\\BitChord\\songs\\Artist - Local Song.flac' },
+      downloaded: { 'yt-local': 'C:\\Music\\Plavia\\songs\\Artist - Local Song.flac' },
       meta: {
         'yt-local': {
           track: {
@@ -265,7 +265,7 @@ describe('local download playback & transitions', () => {
 
   it('reads local download bytes directly in fetchTrackAudio for Automix transitions', async () => {
     useDownloads.setState({
-      downloaded: { 'yt-local': 'C:\\Music\\BitChord\\songs\\Mix Track.m4a' },
+      downloaded: { 'yt-local': 'C:\\Music\\Plavia\\songs\\Mix Track.m4a' },
     });
     const localBytes = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70]);
     const mockFetch = vi.fn().mockResolvedValue({

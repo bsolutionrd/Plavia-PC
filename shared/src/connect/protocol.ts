@@ -1,5 +1,5 @@
 /**
- * BitChord Connect: the phone and the desktop app on the same network, one
+ * Plavia Connect: the phone and the desktop app on the same network, one
  * playing and the other its remote. The Kotlin half is
  * app/src/main/java/com/music/bitchord/connect/ConnectProtocol.kt; the two are
  * kept field for field, and the crypto (desktop/src/connect/crypto.ts,

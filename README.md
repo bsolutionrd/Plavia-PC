@@ -3,31 +3,25 @@
 <br/>
 <br/>
 
-<img src="Logo.png" alt="BitChord app icon" width="200" />
+<img src="Logo.png" alt="Plavia" width="320" />
 
-# BitChord for PC
+# Plavia for PC
 
 ### Aesthetic YouTube Music Client for Windows, macOS and Linux
 
 <br/>
 
-[![Latest release](https://img.shields.io/github/v/release/TeamBitChord/BitChord-PC?style=for-the-badge&labelColor=0d1117)](https://github.com/TeamBitChord/BitChord-PC/releases)
-[![License](https://img.shields.io/github/license/TeamBitChord/BitChord-PC?style=for-the-badge&labelColor=0d1117)](https://github.com/TeamBitChord/BitChord-PC/blob/main/LICENSE)
-[![Downloads](https://img.shields.io/github/downloads/TeamBitChord/BitChord-PC/total?style=for-the-badge&labelColor=0d1117)](https://github.com/TeamBitChord/BitChord-PC/releases)
-[![Listening now](https://api.bitchord.kushagrasingh.in/api/stats/live/badge.svg)](https://api.bitchord.kushagrasingh.in/api/stats/live)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL%203.0-blue.svg?style=for-the-badge&labelColor=0d1117)](LICENSE)
+[![Website](https://img.shields.io/badge/Website-plavia.perezsystems.com-red.svg?style=for-the-badge&labelColor=0d1117)](https://plavia.perezsystems.com)
 
 <br/>
 
-[**Features**](#features) · [**Contributing**](#contributing) · [**Support**](#support) · [**Disclaimer**](#disclaimer)
-
-<br/>
-
-Looking for the phone, TV or watch app? It lives in **[kushagrasinghx/BitChord](https://github.com/kushagrasinghx/BitChord)**.
+[**Features**](#features) · [**Support**](#support) · [**Attribution**](#attribution) · [**Disclaimer**](#disclaimer) · [**License**](#license)
 
 </div>
 
 > [!IMPORTANT]
-> BitChord is not affiliated with, endorsed by, or connected to YouTube or Google in any way. Use it at your own discretion.
+> Plavia is not affiliated with, endorsed by, or connected to YouTube or Google in any way. Use it at your own discretion.
 
 ---
 
@@ -52,7 +46,7 @@ Looking for the phone, TV or watch app? It lives in **[kushagrasinghx/BitChord](
 - **Spotify integration** — play your Spotify playlists and Liked Songs.
 - **Discord Rich Presence** — track, artist, album and progress.
 - **Listen Together** — host or join a party and listen in sync with friends, on PC or phone.
-- **BitChord Connect** — find phones running BitChord on your network and hand playback between phone and computer.
+- **Plavia Connect** — find phones running Plavia on your network and hand playback between phone and computer.
 
     </td>
     <td width="50%" valign="top">
@@ -80,15 +74,11 @@ Looking for the phone, TV or watch app? It lives in **[kushagrasinghx/BitChord](
 
 <div align="center">
 
-<h1><a id="contributing"></a>Contributing</h1>
+<h1><a id="support"></a>Support</h1>
 
-We welcome contributions to BitChord! Please review the [Contributing Guide](https://github.com/kushagrasinghx/BitChord/blob/main/CONTRIBUTING.md) and [Code of Conduct](https://github.com/kushagrasinghx/BitChord/blob/main/CODE_OF_CONDUCT.md) before submitting a Pull Request.
+Plavia is free — if it earns a spot in your rotation, you can support development here:
 
-### Thanks to all contributors ❤
-
-<a href="https://github.com/TeamBitChord/BitChord-PC/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=TeamBitChord/BitChord-PC" />
-</a>
+[**GitHub Sponsors**](https://github.com/sponsors/bsolutionrd)
 
 </div>
 
@@ -96,17 +86,15 @@ We welcome contributions to BitChord! Please review the [Contributing Guide](htt
 
 <div align="center">
 
-<h1><a id="support"></a>Support</h1>
-
-BitChord is free and always will be — if it's earned a spot in your rotation, you can chip in here:
-
-<a href="https://ko-fi.com/kushagrasinghx" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/donate/kofi-singular-alt/cozy.svg" alt="Support me on Ko-fi" height="55"/></a>
-<a href="https://paypal.me/kuxhagrasingh" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/donate/paypal-plural/cozy.svg" alt="Support us on PayPal" height="55"/></a>
-
-<br/>
-<img src="upi_support.jpg" alt="UPI Support" width="250" />
+<h1><a id="attribution"></a>Attribution</h1>
 
 </div>
+
+**Plavia-PC** is a fork of [**BitChord-PC**](https://github.com/TeamBitChord/BitChord-PC) by [TeamBitChord](https://github.com/TeamBitChord) / [Kushagra Singh](https://github.com/kushagrasinghx).
+
+The upstream project is free software licensed under the **GNU General Public License v3.0 (GPL-3.0)**. This fork keeps that license: see [LICENSE](LICENSE).
+
+Upstream repository: https://github.com/TeamBitChord/BitChord-PC
 
 ---
 
@@ -114,12 +102,12 @@ BitChord is free and always will be — if it's earned a spot in your rotation, 
 
 <h1><a id="disclaimer"></a>Disclaimer & Legal Notice</h1>
 
-BitChord is an independent, community-driven third-party audio player and client. It is **not** associated with Google LLC, YouTube Music, Spotify, Discord, Apple, or any of their parent companies.
+Plavia is an independent, community-driven third-party audio player and client. It is **not** associated with Google LLC, YouTube Music, Spotify, Discord, Apple, or any of their parent companies.
 
-* **No Media Hosting:** BitChord does not host, upload, or store copyrighted music files. It operates strictly as an interface to stream media directly from public, public-facing, or user-authenticated APIs, or to play files you have downloaded.
+* **No Media Hosting:** Plavia does not host, upload, or store copyrighted music files. It operates strictly as an interface to stream media directly from public, public-facing, or user-authenticated APIs, or to play files you have downloaded.
 * **Fair Use & API Usage:** This software is created solely for personal research, educational, and fair-use purposes. The user is entirely responsible for ensuring their usage aligns with their local copyright laws and YouTube Terms of Service.
-* **No Ad-Blocking Guarantee:** While BitChord focuses on providing a clean listening environment, it does not guarantee permanent bypasses or modifications to commercial third-party platform conditions.
-* **Copyleft:** BitChord is free software under the GPLv3. The license does not let anyone forbid others from selling or redistributing copies, but any distribution must come with the Corresponding Source under the same license.
+* **No Ad-Blocking Guarantee:** While Plavia focuses on providing a clean listening environment, it does not guarantee permanent bypasses or modifications to commercial third-party platform conditions.
+* **Copyleft:** Plavia is free software under the GPLv3. The license does not let anyone forbid others from selling or redistributing copies, but any distribution must come with the Corresponding Source under the same license.
 
 </div>
 

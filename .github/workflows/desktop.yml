@@ -1,6 +1,6 @@
 name: Desktop
 
-# BitChord for Windows, macOS and Linux (Electron). Each OS builds on its own
+# Plavia for Windows, macOS and Linux (Electron). Each OS builds on its own
 # runner, since installers are best made on the system they're for.
 #
 # - Pushes to main and pull requests: build all three and keep the installers
@@ -190,7 +190,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: BitChord-${{ matrix.name }}
+          name: Plavia-${{ matrix.name }}
           path: |
             desktop/release/*.exe
             desktop/release/*.dmg
@@ -222,7 +222,7 @@ jobs:
   # Once every installer is built: SHA256SUMS, and a GitHub build provenance
   # attestation for each installer and for SHA256SUMS, which ties the file to
   # this repository, this workflow and this commit. Anyone can check one with
-  # `gh attestation verify <file> -R TeamBitChord/BitChord-PC`. A release gets
+  # `gh attestation verify <file> -R bsolutionrd/Plavia-PC`. A release gets
   # SHA256SUMS attached; Run workflow keeps it as a run artifact.
   checksums:
     name: Checksums and attestations
@@ -236,7 +236,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: BitChord-*
+          pattern: Plavia-*
           path: installers
           merge-multiple: true
 

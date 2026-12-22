@@ -250,9 +250,9 @@ beforeEach(() => {
   mockFetchTrackLinks.mockReset();
   mockFetchTrackLinks.mockResolvedValue(null);
   mockToast.mockClear();
-  mockDesktopSave.mockImplementation(async (name: string, ext: string) => `C:\\Music\\BitChord\\songs\\${name}.${ext}`);
-  mockDesktopSaveLyrics.mockImplementation(async (name: string, ext: string) => `C:\\Music\\BitChord\\lyrics\\${name}.${ext}`);
-  mockDesktopSaveAnimatedArt.mockImplementation(async (name: string, ext: string) => `C:\\Music\\BitChord\\thumbnails\\${name}.${ext}`);
+  mockDesktopSave.mockImplementation(async (name: string, ext: string) => `C:\\Music\\Plavia\\songs\\${name}.${ext}`);
+  mockDesktopSaveLyrics.mockImplementation(async (name: string, ext: string) => `C:\\Music\\Plavia\\lyrics\\${name}.${ext}`);
+  mockDesktopSaveAnimatedArt.mockImplementation(async (name: string, ext: string) => `C:\\Music\\Plavia\\thumbnails\\${name}.${ext}`);
   useDownloads.setState({ active: {}, downloaded: {}, failed: {}, collections: {} });
 });
 
@@ -453,7 +453,7 @@ describe('downloadTrack', () => {
       { ...track, videoId: 'alb3', title: 'Track Three', index: 3 },
     ];
     useDownloads.setState({
-      downloaded: { alb1: 'C:\\Music\\BitChord\\songs\\Track One.m4a' },
+      downloaded: { alb1: 'C:\\Music\\Plavia\\songs\\Track One.m4a' },
     });
 
     mockAddonStreamFor.mockResolvedValue(null);
@@ -487,13 +487,13 @@ describe('downloadTrack', () => {
     await batchPromise;
 
     // Already-downloaded track remained preserved; cancelled tracks were never saved.
-    expect(useDownloads.getState().downloaded['alb1']).toBe('C:\\Music\\BitChord\\songs\\Track One.m4a');
+    expect(useDownloads.getState().downloaded['alb1']).toBe('C:\\Music\\Plavia\\songs\\Track One.m4a');
     expect(useDownloads.getState().downloaded['alb2']).toBeUndefined();
     expect(useDownloads.getState().downloaded['alb3']).toBeUndefined();
     expect(mockToast).toHaveBeenCalledWith('Cancelled download for “Whenever You Need Somebody”');
 
     await removeAlbumDownloads('Whenever You Need Somebody', albumTracks);
-    expect(mockDesktopRemove).toHaveBeenCalledWith('C:\\Music\\BitChord\\songs\\Track One.m4a');
+    expect(mockDesktopRemove).toHaveBeenCalledWith('C:\\Music\\Plavia\\songs\\Track One.m4a');
     expect(useDownloads.getState().downloaded['alb1']).toBeUndefined();
   });
 

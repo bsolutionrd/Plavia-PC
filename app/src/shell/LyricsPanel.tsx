@@ -58,7 +58,7 @@ const HIDE_HEADER =
   '.lyrics-header { visibility: hidden !important; pointer-events: none !important; }';
 
 /** The phone's lyric typeface (@font-face in styles/global.css), then the app's. */
-const LYRIC_FONT = "'BitChord SF Pro Display', 'DM Sans', system-ui, sans-serif";
+const LYRIC_FONT = "'Plavia SF Pro Display', 'DM Sans', system-ui, sans-serif";
 
 let lyricFont: Promise<void> | null = null;
 let lyricFontLoaded = false;
@@ -383,7 +383,7 @@ function LyricsView({
     if (!elReady || paused || !el) return;
     const audio = getAudio();
     if (isRemote()) {
-      // A phone is playing (BitChord Connect): follow its playhead, run on between its reports.
+      // A phone is playing (Plavia Connect): follow its playhead, run on between its reports.
       const clock = new LyricClock(adjustedLyricsPositionMs((getPlayhead()?.sec ?? 0) * 1000, offsetRef.current));
       let frame = 0;
       const tick = () => {

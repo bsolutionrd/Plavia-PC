@@ -53,7 +53,7 @@ afterEach(() => {
 });
 
 describe('SettingsPage colophon', () => {
-  it('renders BitChord Desktop with its version in the footer, and hides it during search', () => {
+  it('renders Plavia Desktop with its version in the footer, and hides it during search', () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     act(() => {
       root.render(
@@ -67,20 +67,24 @@ describe('SettingsPage colophon', () => {
 
     const footer = host.querySelector('footer');
     expect(footer).not.toBeNull();
-    expect(footer!.textContent).toContain('BitChord Desktop v1.11.0');
+    expect(footer!.textContent).toContain('Plavia Desktop v1.11.0');
     expect(footer!.textContent).toContain('GitHub');
     expect(footer!.textContent).toContain('Developer');
-    expect(footer!.textContent).toContain('Discord');
+    expect(footer!.textContent).toContain('Sponsors');
     expect(footer!.textContent).toContain('Website');
     expect(footer!.textContent).toContain('~YouTube Music & Listen Together Backend');
 
     const githubLink = Array.from(footer!.querySelectorAll('a')).find((a) => a.textContent === 'GitHub')!;
     act(() => githubLink.click());
-    expect(mockOpenExternal).toHaveBeenCalledWith('https://github.com/TeamBitChord/BitChord-PC');
+    expect(mockOpenExternal).toHaveBeenCalledWith('https://github.com/bsolutionrd/Plavia-PC');
+
+    const sponsorsLink = Array.from(footer!.querySelectorAll('a')).find((a) => a.textContent === 'Sponsors')!;
+    act(() => sponsorsLink.click());
+    expect(mockOpenExternal).toHaveBeenCalledWith('https://github.com/sponsors/bsolutionrd');
 
     const devLink = Array.from(footer!.querySelectorAll('a')).find((a) => a.textContent === 'Developer')!;
     act(() => devLink.click());
-    expect(mockOpenExternal).toHaveBeenCalledWith('https://github.com/TeamBitChord/BitChord-PC/graphs/contributors');
+    expect(mockOpenExternal).toHaveBeenCalledWith('https://github.com/bsolutionrd/Plavia-PC/graphs/contributors');
 
     const input = host.querySelector('input[aria-label="Search settings"]') as HTMLInputElement;
     act(() => {

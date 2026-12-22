@@ -4,7 +4,7 @@ import { ConnectManager } from './manager';
 
 type FromPage = (event: { sender: Electron.WebContents; senderFrame?: Electron.WebFrameMain | null }) => boolean;
 
-/** The page's door to BitChord Connect (preload.ts's `bitchordDesktop.connect`). */
+/** The page's door to Plavia Connect (preload.ts's `bitchordDesktop.connect`). */
 export function serveConnect(window: () => BrowserWindow | null, fromPage: FromPage): ConnectManager {
   const manager = new ConnectManager((event: ConnectEvent) => {
     const contents = window()?.webContents;

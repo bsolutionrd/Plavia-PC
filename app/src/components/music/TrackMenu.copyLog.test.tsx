@@ -35,7 +35,7 @@ describe('formatCopyLogText', () => {
     usePlayer.setState({ nowPlaying: null });
   });
 
-  it('prepends the desktop device heading when running in BitChord Desktop', () => {
+  it('prepends the desktop device heading when running in Plavia Desktop', () => {
     mockHeading = '[BITCHORD DESKTOP Windows-11 (26300) | v1.11.0 | x64]';
     trackLog.i('loading at 0.0s', 'vid-log-1');
 
