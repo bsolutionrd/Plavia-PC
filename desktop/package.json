@@ -1,7 +1,7 @@
 {
   "name": "@plavia/desktop",
   "private": true,
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "Plavia for Windows, macOS and Linux",
   "author": "Black Solution",
   "homepage": "https://plavia.perezsystems.com",
