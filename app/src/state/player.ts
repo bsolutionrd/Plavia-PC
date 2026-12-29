@@ -1417,9 +1417,9 @@ async function startAt(
   if (!extensionReady() && !hasLocalDownload(entry.track.videoId)) {
     usePlayer.setState({
       index: at,
-      nowPlaying: { ...hintOf(entry.track), title: entry.track.title || 'Can’t play this here yet' },
+      nowPlaying: { ...hintOf(entry.track), title: entry.track.title || t('player.cantPlayHereYet') },
       status: 'error',
-      error: 'YouTube playback needs the Plavia extension.',
+      error: t('player.needsExtensionPlayback'),
     });
     return;
   }

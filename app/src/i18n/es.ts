@@ -224,6 +224,8 @@ export const es: MessageTree = {
     removedFromYoutube: 'Esta canción se eliminó de YouTube',
     ageRestrictedSignedIn: 'YouTube no entrega esta canción con restricción de edad a esta cuenta. Comprueba que la edad de la cuenta esté verificada en YouTube.',
     ageRestricted: 'Esta canción tiene restricción de edad. Inicia sesión en YouTube Music en este navegador para reproducirla.',
+    cantPlayHereYet: 'Todavía no se puede reproducir aquí',
+    needsExtensionPlayback: 'La reproducción de YouTube necesita la extensión de Plavia.',
   },
   queue: {
     removeNamed: 'Quitar {name}',
@@ -671,6 +673,8 @@ export const es: MessageTree = {
     cantPlayOn: 'Esa canción no puede reproducirse en {name}',
     thePhone: 'el teléfono',
     addonAdded: 'Añadido',
+    yourPhone: 'tu teléfono',
+    fromDevice: 'Desde {name}',
   },
   listen: {
     title: 'Escuchar juntos',

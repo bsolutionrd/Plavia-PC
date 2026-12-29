@@ -138,8 +138,11 @@ export function displaySourceTitle(title: string): string {
       return t('nav.madeForYou');
     case 'All Playlists':
       return t('nav.allPlaylists');
-    default:
-      return title;
+    default: {
+      if (!title.startsWith('From ')) return title;
+      const name = title.slice('From '.length);
+      return t('connect.fromDevice', { name: name === 'your phone' ? t('connect.yourPhone') : name });
+    }
   }
 }
 

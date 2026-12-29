@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { t, useLocaleStore } from './index';
+import { displaySourceTitle, t, useLocaleStore } from './index';
 
 describe('i18n', () => {
   beforeEach(() => {
@@ -17,6 +17,7 @@ describe('i18n', () => {
     useLocaleStore.getState().setPreference('es');
     expect(t('settings.title')).toBe('Ajustes');
     expect(t('settings.language')).toBe('Idioma');
+    expect(displaySourceTitle('From your phone')).toBe('Desde tu teléfono');
     expect(document.documentElement.lang).toBe('es');
   });
 

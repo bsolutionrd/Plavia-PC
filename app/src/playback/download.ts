@@ -125,6 +125,14 @@ const setProgress = (videoId: string, fraction: number | null, track?: Track) =>
     return { active, activeMeta };
   });
 
+const DENIED_DOWNLOAD = ' does not allow downloads';
+
+/** Addon refusals arrive in English; the Downloads list and toast show the active language. */
+function deniedDownloadMessage(reason: string): string {
+  if (!reason.endsWith(DENIED_DOWNLOAD)) return reason;
+  return t('addons.noDownloads', { name: reason.slice(0, -DENIED_DOWNLOAD.length) });
+}
+
 const setFailure = (videoId: string, reason: string | null) =>
   useDownloads.setState((s) => {
     const failed = { ...s.failed };
@@ -739,8 +747,9 @@ export async function downloadTrack(track: Track, options?: DownloadTrackOptions
     trackLog.e(`download failed: ${reason}`, id);
     if (controllers.get(id) === abort) {
       const denied = error instanceof Error && (error.name === 'AddonDownloadDenied' || reason.includes('does not allow downloads'));
-      setFailure(id, denied ? reason : t('menu.downloadFailed'));
-      if (!silent) toast(denied ? reason : t('downloadToast.couldnt'));
+      const shown = denied ? deniedDownloadMessage(reason) : t('menu.downloadFailed');
+      setFailure(id, shown);
+      if (!silent) toast(denied ? shown : t('downloadToast.couldnt'));
     }
     return false;
   } finally {

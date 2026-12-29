@@ -222,6 +222,8 @@ export const en = {
     removedFromYoutube: 'This track was removed from YouTube',
     ageRestrictedSignedIn: 'YouTube won’t serve this age-restricted track to this account. Check the account’s age is verified on YouTube.',
     ageRestricted: 'This track is age-restricted. Sign in to YouTube Music in this browser to play it.',
+    cantPlayHereYet: 'Can’t play this here yet',
+    needsExtensionPlayback: 'YouTube playback needs the Plavia extension.',
   },
   queue: {
     removeNamed: 'Remove {name}',
@@ -669,6 +671,8 @@ export const en = {
     cantPlayOn: 'That track can’t play on {name}',
     thePhone: 'the phone',
     addonAdded: 'Added',
+    yourPhone: 'your phone',
+    fromDevice: 'From {name}',
   },
   listen: {
     title: 'Listen Together',

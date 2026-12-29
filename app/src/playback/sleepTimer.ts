@@ -138,12 +138,12 @@ export function setCustomMinutes(minutes: number): void {
   savePrefs();
 }
 
-/** "1 h 30 min", "45 min". */
+/** Sleep length in the active language, such as "1 h 30 min" or "45 min". */
 export function sleepDuration(minutes: number): string {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  if (!h) return `${m} min`;
-  return m ? `${h} h ${m} min` : h === 1 ? t('common.oneHour') : t('common.hours', { count: h });
+  if (!h) return t('common.durationMin', { min: m });
+  return m ? t('common.durationHourMin', { hours: h, mins: m }) : h === 1 ? t('common.oneHour') : t('common.hours', { count: h });
 }
 
 /** "12:04" left, for the menu's row while a timer runs. */
