@@ -1,4 +1,5 @@
 import type { ApiResponse, Innertube, YT } from 'youtubei.js/web';
+import { t } from '@/i18n';
 import { trackLog } from '../trackLog';
 import { botguard } from './botguard';
 
@@ -186,15 +187,13 @@ const AGE_GATE = /confirm your age|age-restricted|inappropriate for some users|s
 function permanentReason(status: string | undefined, reason: string | undefined, signedIn: boolean): string | null {
   const text = (reason ?? '').toLowerCase();
   if (AGE_GATE.test(text)) {
-    return signedIn
-      ? 'YouTube won’t serve this age-restricted track to this account. Check the account’s age is verified on YouTube.'
-      : 'This track is age-restricted. Sign in to YouTube Music in this browser to play it.';
+    return signedIn ? t('player.ageRestrictedSignedIn') : t('player.ageRestricted');
   }
-  if (/country|region/.test(text)) return 'This track isn’t available in your country';
-  if (/private/.test(text)) return 'This track is private';
-  if (/terminated/.test(text)) return 'The channel behind this track was terminated';
-  if (/premium/.test(text)) return 'This track needs YouTube Music Premium';
-  if (status === 'ERROR' && /removed|no longer available|does not exist/.test(text)) return 'This track was removed from YouTube';
+  if (/country|region/.test(text)) return t('player.unavailableCountry');
+  if (/private/.test(text)) return t('player.privateTrack');
+  if (/terminated/.test(text)) return t('player.channelTerminated');
+  if (/premium/.test(text)) return t('player.needsPremium');
+  if (status === 'ERROR' && /removed|no longer available|does not exist/.test(text)) return t('player.removedFromYoutube');
   return null;
 }
 
@@ -217,7 +216,7 @@ export async function resolvePlayer(
 
   const { Utils, YT } = await import('youtubei.js/web');
   const candidates = clientsFor(videoId, signed).filter((c) => !skip.has(c)).slice(0, CLIENT_ATTEMPTS);
-  let lastReason = 'No YouTube client would play this track';
+  let lastReason = t('player.noClient');
   let permanent: string | null = null;
   let ageGated = false;
 

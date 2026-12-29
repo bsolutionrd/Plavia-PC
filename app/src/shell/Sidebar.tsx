@@ -23,11 +23,12 @@ import { isQueueSourceCurrent } from '@/components/music/nowPlayingMatch';
 import { PlayingIndicator } from '@/components/music/PlayingIndicator';
 import { config } from '@/config';
 import { desktop } from '@/desktop';
-import { LIBRARY_SECTIONS, type LibrarySection } from '@/data/music/library';
+import { type LibrarySection } from '@/data/music/library';
 import { useLibraryPlaylists, useSignedIn } from '@/data/music/queries';
 import { useSpotifyPlaylists } from '@/data/spotify/queries';
 import { useExtensionUpdate } from '@/extension/useExtensionUpdate';
 import { useSpotifySignedIn } from '@/extension/useSpotifyAuth';
+import { useT } from '@/i18n';
 import { usePlayer } from '@/state/player';
 import { useUi } from '@/state/ui';
 import { AccountButton } from './AccountButton';
@@ -46,9 +47,9 @@ interface NavItem {
 }
 
 const PRIMARY: NavItem[] = [
-  { to: '/search', label: 'Search', Icon: SearchIcon },
-  { to: '/home', label: 'Home', Icon: HomeIcon },
-  { to: '/new', label: 'New', Icon: NewIcon },
+  { to: '/search', label: 'nav.search', Icon: SearchIcon },
+  { to: '/home', label: 'nav.home', Icon: HomeIcon },
+  { to: '/new', label: 'nav.new', Icon: NewIcon },
 ];
 
 const LIBRARY_ICONS: Record<Exclude<LibrarySection, 'playlists'>, NavItem['Icon']> = {
@@ -59,16 +60,24 @@ const LIBRARY_ICONS: Record<Exclude<LibrarySection, 'playlists'>, NavItem['Icon'
   'made-for-you': MadeForYouIcon,
 };
 
+const LIBRARY_LABEL: Record<Exclude<LibrarySection, 'playlists'>, 'nav.recentlyPlayed' | 'common.artists' | 'common.albums' | 'common.songs' | 'nav.madeForYou'> = {
+  recent: 'nav.recentlyPlayed',
+  artists: 'common.artists',
+  albums: 'common.albums',
+  songs: 'common.songs',
+  'made-for-you': 'nav.madeForYou',
+};
+
 const LIBRARY: NavItem[] = [
   ...(Object.keys(LIBRARY_ICONS) as (keyof typeof LIBRARY_ICONS)[]).map((section) => ({
     to: `/library/${section}`,
-    label: LIBRARY_SECTIONS[section].title,
+    label: LIBRARY_LABEL[section],
     Icon: LIBRARY_ICONS[section],
   })),
-  { to: '/downloads', label: 'Downloads', Icon: DownloadsNavIcon },
+  { to: '/downloads', label: 'nav.downloads', Icon: DownloadsNavIcon },
 ];
 
-const DOWNLOADS_ONLY: NavItem[] = [{ to: '/downloads', label: 'Downloads', Icon: DownloadsNavIcon }];
+const DOWNLOADS_ONLY: NavItem[] = [{ to: '/downloads', label: 'nav.downloads', Icon: DownloadsNavIcon }];
 
 // A sidebar row; NavLink sets aria-current on the page's own row.
 const item =
@@ -122,13 +131,14 @@ function SectionNavLink({
 }
 
 function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate: () => void }) {
+  const t = useT();
   return (
     <ul className={list}>
       {items.map(({ to, label, Icon }) => (
         <li key={to}>
           <SectionNavLink to={to} className={item} onNavigate={onNavigate}>
             <Icon size={24} className={icon} />
-            <span className={navLabel}>{label}</span>
+            <span className={navLabel}>{t(label as Parameters<typeof t>[0])}</span>
           </SectionNavLink>
         </li>
       ))}
@@ -138,19 +148,20 @@ function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate: () => vo
 
 /** Library and Playlists (report §1), once YouTube requests are made as the user. */
 function LibraryNav({ onNavigate }: { onNavigate: () => void }) {
+  const t = useT();
   const playlists = useLibraryPlaylists();
   const activeSource = usePlayer((s) => (s.nowPlaying ? (s.queue[s.index]?.source ?? null) : null));
   const playing = usePlayer((s) => s.status === 'playing' || s.status === 'buffering');
   return (
     <>
-      <h2 className={sectionHeader}>Library</h2>
+      <h2 className={sectionHeader}>{t('nav.library')}</h2>
       <NavList items={LIBRARY} onNavigate={onNavigate} />
-      <h2 className={sectionHeader}>Playlists</h2>
+      <h2 className={sectionHeader}>{t('nav.playlists')}</h2>
       <ul className={list}>
         <li>
           <SectionNavLink to="/library/playlists" className={item} onNavigate={onNavigate}>
             <AllPlaylistsIcon size={24} className={icon} />
-            <span className={navLabel}>{LIBRARY_SECTIONS.playlists.title}</span>
+            <span className={navLabel}>{t('nav.allPlaylists')}</span>
           </SectionNavLink>
         </li>
         {playlists.data?.map((playlist) => {
@@ -184,6 +195,7 @@ function LibraryNav({ onNavigate }: { onNavigate: () => void }) {
 
 /** Spotify's playlists, once the extension can read them as the user (prompt §7.1). */
 function SpotifyNav({ onNavigate }: { onNavigate: () => void }) {
+  const t = useT();
   const playlists = useSpotifyPlaylists();
   const activeSource = usePlayer((s) => (s.nowPlaying ? (s.queue[s.index]?.source ?? null) : null));
   const playing = usePlayer((s) => s.status === 'playing' || s.status === 'buffering');
@@ -194,7 +206,7 @@ function SpotifyNav({ onNavigate }: { onNavigate: () => void }) {
         <li>
           <SectionNavLink to="/spotify" end className={item} onNavigate={onNavigate}>
             <AllPlaylistsIcon size={24} className={icon} />
-            <span className={navLabel}>All Spotify Playlists</span>
+            <span className={navLabel}>{t('nav.allSpotifyPlaylists')}</span>
           </SectionNavLink>
         </li>
         {playlists.data?.map((playlist) => {
@@ -231,6 +243,7 @@ const MAC_TRAFFIC_LIGHTS = desktop?.platform === 'darwin';
 
 /** The left glass sidebar (report §1). */
 export function Sidebar() {
+  const t = useT();
   const location = useLocation();
   const navigate = useNavigate();
   const drawerOpen = useUi((s) => s.drawerOpen);
@@ -248,7 +261,7 @@ export function Sidebar() {
       <nav
         className="glass-pill absolute inset-y-0 left-0 z-(--z-web-chrome) flex w-(--web-navigation-width) flex-col overflow-hidden rounded-none shadow-none! [contain:layout_style] after:shadow-[inset_-1px_0_0_var(--glassMaterialInnerStroke)]! max-sm:w-[min(280px,100vw)] max-sm:-translate-x-full max-sm:transition-transform max-sm:duration-(--duration-panel) max-sm:ease-panel max-sm:will-change-transform max-sm:data-[open=true]:translate-none"
         data-open={drawerOpen}
-        aria-label="Main"
+        aria-label={t('nav.main')}
       >
         {MAC_TRAFFIC_LIGHTS && (
           <div className="relative z-1 h-10 flex-none" style={{ WebkitAppRegion: 'drag' } as CSSProperties} aria-hidden="true" />
@@ -258,7 +271,7 @@ export function Sidebar() {
             to="/home"
             state={{ restoreScroll: true }}
             className="inline-flex items-center gap-2 rounded-[6px]"
-            aria-label="Plavia, Home"
+            aria-label={t('nav.plaviaHome')}
             onClick={(e) => {
               if (location.pathname === '/home') {
                 e.preventDefault();
@@ -277,7 +290,7 @@ export function Sidebar() {
             <LibraryNav onNavigate={close} />
           ) : (
             <>
-              <h2 className={sectionHeader}>Library</h2>
+              <h2 className={sectionHeader}>{t('nav.library')}</h2>
               <NavList items={DOWNLOADS_ONLY} onNavigate={close} />
             </>
           )}
@@ -290,10 +303,10 @@ export function Sidebar() {
               <span className={icon}>
                 <MdOutlineExtension size={18} />
               </span>
-              <span className={navLabel}>Plavia Extension</span>
+              <span className={navLabel}>{t('nav.extension')}</span>
               {update.state === 'available' && (
-                <span className="ml-auto rounded-[10px] bg-key px-[7px] py-0.5 type-subhead-emphasized text-white" title={`Version ${update.latest.version} is available`}>
-                  Update
+                <span className="ml-auto rounded-[10px] bg-key px-[7px] py-0.5 type-subhead-emphasized text-white" title={t('nav.versionAvailable', { version: update.latest.version })}>
+                  {t('common.update')}
                 </span>
               )}
             </SectionNavLink>
@@ -305,12 +318,12 @@ export function Sidebar() {
               </span>
               <span className={navLabel}>
                 {softwareUpdate.download.state === 'ready'
-                  ? 'Install Update'
+                  ? t('nav.installUpdate')
                   : softwareUpdate.download.state === 'downloading'
-                    ? 'Downloading Update…'
-                    : 'Software Update'}
+                    ? t('nav.downloadingUpdate')
+                    : t('nav.softwareUpdate')}
               </span>
-              <span className="ml-auto rounded-[10px] bg-key px-[7px] py-0.5 type-subhead-emphasized text-white" title={`Plavia ${softwareUpdate.available.version} is available`}>
+              <span className="ml-auto rounded-[10px] bg-key px-[7px] py-0.5 type-subhead-emphasized text-white" title={t('nav.plaviaAvailable', { version: softwareUpdate.available.version })}>
                 {softwareUpdate.available.version}
               </span>
             </button>
@@ -323,15 +336,15 @@ export function Sidebar() {
               </div>
             ) : (
               <a className="inline-flex items-center gap-1 ps-1 type-callout text-primary hover:underline" href={config.androidAppUrl} target="_blank" rel="noreferrer">
-                <span>Get the Android app</span>
+                <span>{t('nav.getAndroid')}</span>
                 <ArrowUpRight size={14} strokeWidth={2} className="transition-colors duration-200 [color:var(--artist-icon,currentColor)]" />
               </a>
             )}
             <PrefetchNavLink
               to="/settings"
               className="grid size-7 flex-none place-items-center rounded-nav text-secondary hover:bg-quinary hover:text-primary aria-[current=page]:bg-quinary aria-[current=page]:text-primary"
-              aria-label={inSettings ? 'Close Settings' : 'Settings'}
-              title={inSettings ? 'Back to previous page' : 'Settings'}
+              aria-label={inSettings ? t('nav.closeSettings') : t('nav.settings')}
+              title={inSettings ? t('nav.backToPrevious') : t('nav.settings')}
               onClick={(e) => {
                 if (inSettings) {
                   e.preventDefault();

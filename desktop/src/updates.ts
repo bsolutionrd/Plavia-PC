@@ -7,6 +7,7 @@ import { once } from 'node:events';
 import { join } from 'node:path';
 import { openExternally } from './windows';
 import { LATEST_RELEASE_API, RELEASES_PAGE, readRelease, tagNamesVersion, UPDATE_REPO, type AvailableUpdate, type InstallKind } from './updateRelease';
+import { dt } from './i18n';
 
 /**
  * Software updates, as the Android app does them (AppUpdateChecker): the
@@ -158,7 +159,7 @@ async function startDownload(): Promise<void> {
   const out = createWriteStream(partial);
   try {
     const response = await net.fetch(asset.url, { signal: controller.signal, cache: 'no-store' });
-    if (!response.ok || !response.body) throw new Error(`Download failed: HTTP ${response.status}`);
+    if (!response.ok || !response.body) throw new Error(dt('downloadHttp', { status: response.status }));
     const total = asset.size ?? (Number(response.headers.get('content-length')) || null);
     const hash = createHash('sha256');
     const reader = response.body.getReader();
@@ -177,8 +178,8 @@ async function startDownload(): Promise<void> {
       }
     }
     await new Promise<void>((resolve, reject) => out.end((error?: Error | null) => (error ? reject(error) : resolve())));
-    if (asset.size !== null && written !== asset.size) throw new Error('The download is incomplete. Try again.');
-    if (asset.sha256 && hash.digest('hex') !== asset.sha256) throw new Error('The download failed its SHA-256 check.');
+    if (asset.size !== null && written !== asset.size) throw new Error(dt('downloadIncomplete'));
+    if (asset.sha256 && hash.digest('hex') !== asset.sha256) throw new Error(dt('downloadSha'));
     await rm(target, { force: true });
     await rename(partial, target);
     if (available !== update) return;
@@ -189,7 +190,7 @@ async function startDownload(): Promise<void> {
     await rm(partial, { force: true }).catch(() => {});
     if (available !== update) return;
     if (controller.signal.aborted) setDownload({ state: 'idle' });
-    else setDownload({ state: 'failed', message: error instanceof Error ? error.message : 'Download failed' });
+    else setDownload({ state: 'failed', message: error instanceof Error ? error.message : dt('downloadFailed') });
   } finally {
     if (abort === controller) abort = null;
   }
@@ -265,7 +266,7 @@ export function serveUpdates(window: () => BrowserWindow | null, fromPage: FromP
     try {
       return await install();
     } catch (error) {
-      setDownload({ state: 'failed', message: error instanceof Error ? error.message : 'Couldn’t start the installer' });
+      setDownload({ state: 'failed', message: error instanceof Error ? error.message : dt('couldntStartInstaller') });
       return false;
     }
   });

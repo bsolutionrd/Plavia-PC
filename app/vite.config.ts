@@ -44,5 +44,8 @@ export default defineConfig(({ command, mode }) => {
       port: 5173,
       strictPort: true,
     },
+    test: {
+      setupFiles: ['./src/i18n/testSetup.ts'],
+    },
   };
 });

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '@/data/spotify/canvas';
+import { useT } from '@/i18n';
 import { useUi } from '@/state/ui';
 
 /** Minimum resting height ratio for each of the 3 equalizer bars; matches Android `SearchPlayingBars`. */
@@ -47,6 +48,7 @@ export function PlayingIndicator({
   plate?: boolean;
   className?: string;
 }) {
+  const t = useT();
   const reducedMotion = useReducedMotion();
   const fullScreen = useUi((s) => s.fullScreen);
   const visible = useDocumentVisible();
@@ -104,7 +106,7 @@ export function PlayingIndicator({
 
   if (!plate) {
     return (
-      <span className={`inline-grid size-6 place-items-center ${className}`} role="img" aria-label="Now playing">
+      <span className={`inline-grid size-6 place-items-center ${className}`} role="img" aria-label={t('common.nowPlaying')}>
         {bars}
       </span>
     );
@@ -114,7 +116,7 @@ export function PlayingIndicator({
     <span
       className={`inline-grid size-6 place-items-center rounded-[6px] bg-[rgb(0_0_0/0.52)] text-white ${className}`}
       role="img"
-      aria-label="Now playing"
+      aria-label={t('common.nowPlaying')}
     >
       {bars}
     </span>

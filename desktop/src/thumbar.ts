@@ -1,4 +1,5 @@
 import { nativeImage, nativeTheme, type BrowserWindow, type NativeImage, type ThumbarButton } from 'electron';
+import { dt } from './i18n';
 
 export type ThumbarAction = 'toggleShuffle' | 'previous' | 'togglePlay' | 'next' | 'cycleRepeat';
 export type ThumbarRepeatMode = 'off' | 'all' | 'one';
@@ -260,8 +261,16 @@ export interface ThumbarController {
  * Shuffle / Previous / Play-Pause / Next / Repeat.
  * No-ops on non-Windows platforms.
  */
+let thumbarApply: (() => void) | null = null;
+
+/** Re-apply taskbar tooltips after the page switches language. */
+export function refreshThumbarLanguage(): void {
+  thumbarApply?.();
+}
+
 export function setUpThumbar(getWindow: () => BrowserWindow | null): ThumbarController {
   if (process.platform !== 'win32') {
+    thumbarApply = null;
     return { attach() {}, update() {}, apply() {}, dispose() {} };
   }
 
@@ -293,7 +302,7 @@ export function setUpThumbar(getWindow: () => BrowserWindow | null): ThumbarCont
   };
 
   const repeatTooltip = (mode: ThumbarRepeatMode) =>
-    mode === 'one' ? 'Repeat: One' : mode === 'all' ? 'Repeat: All' : 'Repeat: Off';
+    mode === 'one' ? dt('repeatTitleOne') : mode === 'all' ? dt('repeatTitleAll') : dt('repeatTitleOff');
 
   const repeatGlyph = (mode: ThumbarRepeatMode): ThumbarGlyph =>
     mode === 'one' ? 'repeatOne' : mode === 'all' ? 'repeatAll' : 'repeatOff';
@@ -307,24 +316,24 @@ export function setUpThumbar(getWindow: () => BrowserWindow | null): ThumbarCont
     const icons = iconsForTheme();
     const buttons: ThumbarButton[] = [
       {
-        tooltip: state.shuffle ? 'Shuffle: On' : 'Shuffle: Off',
+        tooltip: state.shuffle ? dt('shuffleOn') : dt('shuffleOff'),
         icon: state.shuffle ? icons.shuffleOn : icons.shuffleOff,
         click: () => sendAction('toggleShuffle'),
       },
       {
-        tooltip: 'Previous',
+        tooltip: dt('previous'),
         icon: icons.previous,
         ...(state.hasTrack ? {} : { flags: ['disabled'] }),
         click: () => sendAction('previous'),
       },
       {
-        tooltip: state.playing ? 'Pause' : 'Play',
+        tooltip: state.playing ? dt('pause') : dt('play'),
         icon: state.playing ? icons.pause : icons.play,
         ...(state.hasTrack ? {} : { flags: ['disabled'] }),
         click: () => sendAction('togglePlay'),
       },
       {
-        tooltip: 'Next',
+        tooltip: dt('next'),
         icon: icons.next,
         ...(state.hasNext ? {} : { flags: ['disabled'] }),
         click: () => sendAction('next'),
@@ -345,6 +354,7 @@ export function setUpThumbar(getWindow: () => BrowserWindow | null): ThumbarCont
   };
 
   const apply = () => applyWithRetry(0);
+  thumbarApply = apply;
   const onThemeUpdated = () => apply();
   nativeTheme.on('updated', onThemeUpdated);
 
@@ -363,6 +373,7 @@ export function setUpThumbar(getWindow: () => BrowserWindow | null): ThumbarCont
     dispose() {
       clearRetry();
       nativeTheme.removeListener('updated', onThemeUpdated);
+      if (thumbarApply === apply) thumbarApply = null;
     },
   };
 }

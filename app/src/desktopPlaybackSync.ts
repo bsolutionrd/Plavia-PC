@@ -13,6 +13,7 @@ import type { Track } from '@/data/music/types';
 import { desktop, type SavedPlayback } from '@/desktop';
 import { extensionQueryKey } from '@/extension/useExtension';
 import { useYtAuth, ytAuthSnapshot } from '@/extension/useYtAuth';
+import { t } from '@/i18n';
 import { artistCredits } from '@/lib/artistCredits';
 import { queryClient } from '@/lib/queryClient';
 import type { QueueSource } from '@/playback/queue/timeline';
@@ -541,7 +542,7 @@ export function useDesktopPlaybackSync(onNavigate?: (to: string) => void): void 
           return;
         }
         void player.startRadio(track).catch(() => {
-          toast('Couldn’t start a radio for this song');
+          toast(t('menu.couldntRadio'));
         });
       } else if (action === 'openArtist') {
         const state = usePlayer.getState();
@@ -593,7 +594,7 @@ export function useDesktopPlaybackSync(onNavigate?: (to: string) => void): void 
           id: request.id,
           ok: false,
           playlists: [],
-          error: !signedIn ? 'Sign in to add to playlists' : 'No track selected',
+          error: !signedIn ? t('menu.signInPlaylists') : t('menu.noTrack'),
         });
         return;
       }
@@ -607,7 +608,7 @@ export function useDesktopPlaybackSync(onNavigate?: (to: string) => void): void 
             id: request.id,
             ok: false,
             playlists: [],
-            error: 'Couldn’t load your playlists',
+            error: t('menu.couldntLoadPlaylists'),
           });
         }
         return;
@@ -625,7 +626,7 @@ export function useDesktopPlaybackSync(onNavigate?: (to: string) => void): void 
           playbackApi.sendTrayRpcResult?.({
             id: request.id,
             ok: false,
-            error: 'Couldn’t add song to playlist',
+            error: t('menu.couldntAddSong'),
           });
         }
       }

@@ -1,6 +1,7 @@
 import type { MouseEvent, Ref } from 'react';
 import { usePlayer } from '@/state/player';
 import { useUi } from '@/state/ui';
+import { useResolvedLanguage, useT } from '@/i18n';
 import { MIXING_CHARS } from './mixSync';
 
 interface MixingLabelProps {
@@ -14,6 +15,8 @@ interface MixingLabelProps {
  * miniplayer LCD; opens the Automix overview when an Automix blend is active.
  */
 export function MixingLabel({ labelRef, compact = false, className = '' }: MixingLabelProps) {
+  const t = useT();
+  const language = useResolvedLanguage();
   const onClick = (e: MouseEvent<HTMLSpanElement>) => {
     if (!e.currentTarget.hasAttribute('data-active') || !usePlayer.getState().automix) return;
     e.stopPropagation();
@@ -31,11 +34,15 @@ export function MixingLabel({ labelRef, compact = false, className = '' }: Mixin
       aria-hidden="true"
     >
       <span className="inline-flex items-baseline text-primary">
-        {MIXING_CHARS.map((c, idx) => (
-          <span key={idx} className="mix-char inline-block will-change-transform">
-            {c.ch}
-          </span>
-        ))}
+        {language === 'en' ? (
+          MIXING_CHARS.map((c, idx) => (
+            <span key={idx} className="mix-char inline-block will-change-transform">
+              {c.ch}
+            </span>
+          ))
+        ) : (
+          t('player.mixing')
+        )}
       </span>
     </span>
   );

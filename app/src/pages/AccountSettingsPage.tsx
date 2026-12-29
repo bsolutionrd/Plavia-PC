@@ -7,6 +7,7 @@ import { PrefetchLink } from '@/components/PrefetchLink';
 import { useDiscord } from '@/extension/useDiscord';
 import { useExtension } from '@/extension/useExtension';
 import { useYtAuth } from '@/extension/useYtAuth';
+import { t, useT } from '@/i18n';
 import { useHistorySettings } from '@/playback/historyReporting';
 import { useYoutubePremium } from '@/playback/youtube/premium';
 import { useSignedIn } from '@/data/music/queries';
@@ -15,16 +16,17 @@ import { CanvasToggle, DiscordIntegration, SpotifyIntegration, Toggle } from './
 import { settingsUi } from './settingsStyles';
 
 function youtubeText(auth: ReturnType<typeof useYtAuth>): string {
-  if (auth.state === 'checking') return 'Checking…';
-  if (auth.state === 'unavailable') return 'Needs the extension';
+  if (auth.state === 'checking') return t('common.checking');
+  if (auth.state === 'unavailable') return t('common.needsExtension');
   const { browserSignedIn, connected, active } = auth.auth;
-  if (!browserSignedIn) return 'Not signed in';
-  if (!connected) return 'Disconnected';
-  return active ? active.name : 'Signed in';
+  if (!browserSignedIn) return t('common.notSignedIn');
+  if (!connected) return t('common.disconnected');
+  return active ? active.name : t('common.signedIn');
 }
 
 /** Account Management (AccountScreen on the phone): integrations and account-scoped toggles. */
 export default function AccountSettingsPage() {
+  const translate = useT();
   const extension = useExtension();
   const yt = useYtAuth();
   const discord = useDiscord();
@@ -37,15 +39,15 @@ export default function AccountSettingsPage() {
   const discordText =
     discord.state === 'ready' && discord.discord.connected
       ? discord.discord.enabled
-        ? 'On'
-        : 'Off'
+        ? translate('common.on')
+        : translate('common.off')
       : discord.state === 'ready' && discord.discord.available
-        ? 'Not connected'
+        ? translate('common.notConnected')
         : null;
 
   return (
     <div className={settingsUi.centered}>
-      <PageHeader title="Account & Integrations" back fallback="/settings" />
+      <PageHeader title={translate('account.title')} back fallback="/settings" />
       <div className={settingsUi.body}>
         <section className={settingsUi.group}>
           <div className={settingsUi.integration}>
@@ -56,7 +58,7 @@ export default function AccountSettingsPage() {
           <div className={settingsUi.integration}>
             <Glyph Icon={SiSpotify} color="#1ed760" />
             <span className={settingsUi.integrationName}>Spotify</span>
-            {present ? <SpotifyIntegration /> : <span className={settingsUi.value}>Needs the extension</span>}
+            {present ? <SpotifyIntegration /> : <span className={settingsUi.value}>{translate('common.needsExtension')}</span>}
           </div>
           {present && discord.state === 'ready' && discord.discord.available && (
             <LinkRow to="/settings/discord" icon={<Glyph Icon={SiDiscord} color="#5865f2" />} title="Discord" value={discordText} />
@@ -65,18 +67,18 @@ export default function AccountSettingsPage() {
             <LinkRow
               to="/extension"
               icon={<Glyph Icon={MdOutlineExtension} color="#636366" />}
-              title="Plavia Extension"
-              value={present ? `v${extension.extension.info.version}` : 'Not installed'}
+              title={translate('extension.title')}
+              value={present ? `v${extension.extension.info.version}` : translate('extension.notInstalled')}
             />
           )}
         </section>
         <section className={`${settingsUi.group} mt-3 empty:hidden`}>
           <Toggle
-            label="Share Listening Activity to YouTube"
+            label={translate('account.shareHistory')}
             detail={
               present && !extension.extension.info.capabilities.includes('yt.stats')
-                ? 'Update the Plavia extension to share: this version can’t send plays to YouTube.'
-                : 'Songs you play here go to your YouTube Music history and shape its recommendations.'
+                ? translate('account.shareHistoryNeedUpdate')
+                : translate('account.shareHistoryDetail')
             }
             icon={<History size={18} />}
             checked={shareHistory}
@@ -85,8 +87,8 @@ export default function AccountSettingsPage() {
           {/* With the account because it's a claim about the account: only a signed-in Premium session is offered the higher Opus rung. */}
           {signedIn && (
             <Toggle
-              label="YouTube Premium Audio"
-              detail="I have Premium: stream the higher-quality ~256 kbps Opus instead of the standard 160 kbps. Applies from the next song."
+              label={translate('account.premiumAudio')}
+              detail={translate('account.premiumAudioDetail')}
               icon={<Sparkles size={18} />}
               checked={premiumAudio}
               onChange={setPremiumAudio}

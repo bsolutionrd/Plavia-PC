@@ -1,10 +1,11 @@
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
-import { ChevronRight, Download, Laptop, Monitor, Palette, PlayCircle, Puzzle, Search, User, Users, Video, X } from 'lucide-react';
+import { ChevronRight, Download, Languages, Laptop, Monitor, Palette, PlayCircle, Puzzle, Search, User, Users, Video, X } from 'lucide-react';
 import { ensureAddonsLoaded, useAddons } from '@/addons/store';
 import { config } from '@/config';
 import { desktop } from '@/desktop';
 import { PageHeader } from '@/components/PageHeader';
 import { PrefetchLink } from '@/components/PrefetchLink';
+import { useLanguagePreference, useT } from '@/i18n';
 import { useParty } from '@/party/useParty';
 import { useConnect } from '@/connect/session';
 import { useSoftwareUpdate } from '@/shell/softwareUpdate';
@@ -39,38 +40,35 @@ function Card({ children, className = 'mb-4' }: { children: ReactNode; className
 
 /** Settings -> Addons, with how many are on. */
 function AddonsLinkRow() {
+  const t = useT();
   const sources = useAddons((s) => s.sources);
   const loaded = useAddons((s) => s.loaded);
   useEffect(() => void ensureAddonsLoaded(), []);
   const on = sources.filter((s) => s.enabled).length;
-  const value = !loaded ? null : sources.length === 0 ? 'None' : on === 1 ? '1 on' : `${on} on`;
-  return <LinkRow to="/settings/addons" icon={<Puzzle size={20} />} title="Addons" value={value} />;
+  const value = !loaded ? null : sources.length === 0 ? t('common.none') : t('settings.addonsOn', { count: on });
+  return <LinkRow to="/settings/addons" icon={<Puzzle size={20} />} title={t('settings.addons')} value={value} />;
 }
 
 /** Settings -> Connect to Phone, under Listen Together as on the phone. */
 function ConnectLinkRow() {
+  const t = useT();
   const snapshot = useConnect((s) => s.snapshot);
   const connected = snapshot?.devices.filter((d) => d.connected) ?? [];
   const value = !snapshot?.enabled
-    ? 'Off'
+    ? t('settings.connectOff')
     : connected.length
-      ? `Connected to ${connected.map((d) => d.name).join(', ')}`
-      : 'Play on your phone over Wi-Fi, hotspot or USB';
-  return <LinkRow to="/settings/connect" icon={<Laptop size={20} />} title="Connect to Phone" value={value} />;
+      ? t('settings.connectedTo', { name: connected.map((d) => d.name).join(', ') })
+      : t('settings.connectHint');
+  return <LinkRow to="/settings/connect" icon={<Laptop size={20} />} title={t('settings.connectPhone')} value={value} />;
 }
 
-const DESKTOP_DETAIL = desktop?.platform === 'darwin' ? 'Menu bar' : 'System tray';
 const DEVELOPER_HREF = 'https://github.com/bsolutionrd';
 const DESKTOP_DEVELOPER_HREF = 'https://github.com/bsolutionrd/Plavia-PC/graphs/contributors';
-const COLOPHON_LINKS = [
-  { label: 'GitHub', href: 'https://github.com/bsolutionrd/Plavia-PC' },
-  { label: 'Developer', href: desktop || config.desktop ? DESKTOP_DEVELOPER_HREF : DEVELOPER_HREF },
-  { label: 'Sponsors', href: 'https://github.com/sponsors/bsolutionrd' },
-  { label: 'Website', href: 'https://plavia.perezsystems.com/' },
-] as const;
 
 /** Main settings page, mirroring the Android SettingsSheet layout. */
 export default function SettingsPage() {
+  const t = useT();
+  const preference = useLanguagePreference();
   const party = useParty();
   // The desktop app's own version (from the main process); null on the web.
   const appVersion = useSoftwareUpdate()?.currentVersion ?? null;
@@ -78,23 +76,46 @@ export default function SettingsPage() {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const match = (title: string) => !q || title.toLowerCase().includes(q);
-  const accountMatch = match('Accounts') || match('Account & Integrations');
-  const listenTogetherMatch = match('Listen Together');
-  const addonsMatch = config.desktop && (match('Addons') || match('Sources'));
-  const desktopMatch = config.desktop && (match('Desktop') || match('Tray') || match('Menu Bar'));
+  const desktopDetail = desktop?.platform === 'darwin' ? t('settings.menuBar') : t('settings.systemTray');
+  const languageValue =
+    preference === 'es' ? t('settings.spanish') : preference === 'en' ? t('settings.english') : t('settings.languageValueSystem');
+  const accountMatch = match(t('settings.accounts')) || match(t('settings.accountIntegrations'));
+  const listenTogetherMatch = match(t('settings.listenTogether')) || match('Listen Together') || match('Escuchar juntos');
+  const addonsMatch = config.desktop && (match(t('settings.addons')) || match(t('settings.sources')));
+  const desktopMatch =
+    config.desktop && (match(t('settings.desktop')) || match('Desktop') || match(t('settings.tray')) || match(t('settings.menuBar')));
   const playbackMatch =
-    match('Playback') || (config.desktop && (match('Bit-Perfect') || match('Bit Perfect') || match('DAC') || match('WASAPI')));
+    match(t('settings.playback')) ||
+    match('Playback') ||
+    match('Reproducción') ||
+    (config.desktop && (match('Bit-Perfect') || match('Bit Perfect') || match('DAC') || match('WASAPI')));
+  const languageMatch =
+    match(t('settings.language')) ||
+    match('Language') ||
+    match('Idioma') ||
+    match(t('settings.spanish')) ||
+    match(t('settings.english'));
   const generalMatch =
     addonsMatch ||
     desktopMatch ||
     playbackMatch ||
-    ['Downloads', 'Content Preference', 'Appearance'].some((title) => match(title));
-  const connectMatch = config.desktop && match('Connect to Phone');
+    languageMatch ||
+    [t('settings.downloads'), t('settings.content'), t('settings.appearance'), 'Downloads', 'Descargas', 'Content Preference', 'Appearance', 'Apariencia', 'Reproducción'].some(
+      (title) => match(title),
+    );
+  const connectMatch =
+    config.desktop && (match(t('settings.connectPhone')) || match('Connect to Phone') || match('Conectar con el teléfono'));
   const anyMatch = accountMatch || listenTogetherMatch || connectMatch || generalMatch;
+  const colophon = [
+    { label: t('settings.github'), href: 'https://github.com/bsolutionrd/Plavia-PC' },
+    { label: t('settings.developer'), href: desktop || config.desktop ? DESKTOP_DEVELOPER_HREF : DEVELOPER_HREF },
+    { label: t('settings.sponsors'), href: 'https://github.com/sponsors/bsolutionrd' },
+    { label: t('settings.website'), href: 'https://plavia.perezsystems.com/' },
+  ];
 
   return (
     <div className={settingsUi.centered}>
-      <PageHeader title="Settings" />
+      <PageHeader title={t('settings.title')} />
       <div className={settingsUi.body}>
         <div className="relative mb-3">
           <form className="relative flex items-center" role="search" onSubmit={(e) => e.preventDefault()}>
@@ -103,8 +124,8 @@ export default function SettingsPage() {
               className="h-[38px] w-full rounded-pill border border-search-border bg-page pt-1.5 pr-[30px] pb-[5px] pl-7 type-body text-primary placeholder:text-tertiary [&::-webkit-search-cancel-button]:hidden"
               type="search"
               value={query}
-              placeholder="Search settings"
-              aria-label="Search settings"
+              placeholder={t('settings.search')}
+              aria-label={t('settings.search')}
               autoComplete="off"
               spellCheck={false}
               onChange={(e) => setQuery(e.currentTarget.value)}
@@ -113,7 +134,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 className="absolute right-[9px] grid size-4 place-items-center rounded-full bg-tertiary text-page"
-                aria-label="Clear"
+                aria-label={t('common.clear')}
                 onClick={() => setQuery('')}
               >
                 <X size={12} strokeWidth={3} />
@@ -125,13 +146,23 @@ export default function SettingsPage() {
         {/* Accounts */}
         {(accountMatch || listenTogetherMatch || connectMatch) && (
           <>
-            <h2 className={settingsUi.sectionHeaderFirst}>Accounts</h2>
+            <h2 className={settingsUi.sectionHeaderFirst}>{t('settings.accounts')}</h2>
             <Card>
               {accountMatch && (
-                <LinkRow to="/settings/account" icon={<User size={20} />} title="Account & Integrations" value="YouTube Music, Spotify, Discord and more" />
+                <LinkRow
+                  to="/settings/account"
+                  icon={<User size={20} />}
+                  title={t('settings.accountIntegrations')}
+                  value={t('settings.accountValue')}
+                />
               )}
               {listenTogetherMatch && (
-                <LinkRow to="/settings/listen-together" icon={<Users size={20} />} title="Listen Together" value={party.code ? `In party ${party.code}` : 'Listen in sync with friends'} />
+                <LinkRow
+                  to="/settings/listen-together"
+                  icon={<Users size={20} />}
+                  title={t('settings.listenTogether')}
+                  value={party.code ? t('settings.inParty', { code: party.code }) : t('settings.listenSync')}
+                />
               )}
               {connectMatch && <ConnectLinkRow />}
             </Card>
@@ -142,26 +173,29 @@ export default function SettingsPage() {
         {generalMatch && (
           <Card>
             {addonsMatch && <AddonsLinkRow />}
-            {match('Downloads') && (
-              <LinkRow to="/settings/downloads" icon={<Download size={20} />} title="Downloads" value="Offline playback" />
+            {(match(t('settings.downloads')) || match('Downloads') || match('Descargas')) && (
+              <LinkRow to="/settings/downloads" icon={<Download size={20} />} title={t('settings.downloads')} value={t('settings.offlinePlayback')} />
             )}
             {playbackMatch && (
-              <LinkRow to="/settings/playback" icon={<PlayCircle size={20} />} title="Playback" value="Autoplay, crossfade, Automix" />
+              <LinkRow to="/settings/playback" icon={<PlayCircle size={20} />} title={t('settings.playback')} value={t('settings.playbackValue')} />
             )}
-            {match('Content Preference') && (
-              <LinkRow to="/settings/content" icon={<Video size={20} />} title="Content Preference" value="Music-only playback" />
+            {(match(t('settings.content')) || match('Content Preference')) && (
+              <LinkRow to="/settings/content" icon={<Video size={20} />} title={t('settings.content')} value={t('settings.musicOnly')} />
             )}
-            {match('Appearance') && (
-              <LinkRow to="/settings/appearance" icon={<Palette size={20} />} title="Appearance" value="Theme and artwork" />
+            {(match(t('settings.appearance')) || match('Appearance')) && (
+              <LinkRow to="/settings/appearance" icon={<Palette size={20} />} title={t('settings.appearance')} value={t('settings.themeArtwork')} />
+            )}
+            {languageMatch && (
+              <LinkRow to="/settings/language" icon={<Languages size={20} />} title={t('settings.language')} value={languageValue} />
             )}
             {desktopMatch && (
-              <LinkRow to="/settings/desktop" icon={<Monitor size={20} />} title="Desktop" value={DESKTOP_DETAIL} />
+              <LinkRow to="/settings/desktop" icon={<Monitor size={20} />} title={t('settings.desktop')} value={desktopDetail} />
             )}
           </Card>
         )}
 
         {q && !anyMatch && (
-          <p className="py-10 text-center type-body text-secondary">No settings match “{query.trim()}”</p>
+          <p className="py-10 text-center type-body text-secondary">{t('settings.noMatch', { query: query.trim() })}</p>
         )}
 
         {!q && (
@@ -172,16 +206,16 @@ export default function SettingsPage() {
                   type="button"
                   onClick={() => setNotesOpen(true)}
                   className="cursor-pointer rounded-xs transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
-                  title="What’s new in this version"
+                  title={t('settings.whatsNew')}
                 >
-                  Plavia Desktop v{appVersion}
+                  {t('settings.plaviaDesktop')} v{appVersion}
                 </button>
               ) : (
-                <span>Plavia Desktop</span>
+                <span>{t('settings.plaviaDesktop')}</span>
               )}
-              {COLOPHON_LINKS.map((link) => (
+              {colophon.map((link) => (
                 <a
-                  key={link.label}
+                  key={link.href}
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -197,7 +231,7 @@ export default function SettingsPage() {
                 </a>
               ))}
             </p>
-            <p>~YouTube Music &amp; Listen Together Backend</p>
+            <p>{t('settings.colophonBackend')}</p>
           </footer>
         )}
       </div>

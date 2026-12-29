@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import type { DetectedExtension, SpotifyAuthState } from '@bitchord/shared/bridge';
 import { queryClient } from '@/lib/queryClient';
+import { t } from '@/i18n';
 import { extensionQueryKey, useExtension } from './useExtension';
 
 /**
@@ -74,7 +75,7 @@ export function useSetSpotifyConnected() {
   return useMutation({
     mutationFn: async (connected: boolean) => {
       const extension = detected();
-      if (!extension) throw new Error('The extension is not installed');
+      if (!extension) throw new Error(t('extension.notInstalledError'));
       return extension.bridge.call('spotify.setConnected', { connected });
     },
     onSuccess: adopt,

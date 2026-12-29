@@ -12,6 +12,7 @@ import {
   type BridgeRequest,
   type BridgeResponse,
 } from '@bitchord/shared/bridge';
+import { dt } from './i18n';
 
 /**
  * Addons on the desktop app (AddonClient.kt and AddonAuth.kt on Android).
@@ -219,7 +220,7 @@ async function currentSession(rejectedToken: string | null): Promise<Session> {
 
 /** One call to the auth service. Its refusals are AttestRefused; anything else is transient. */
 async function service(path: string, init?: RequestInit): Promise<unknown> {
-  if (!AUTH_URL) throw new AttestRefused('This build of Plavia has no addon verification service configured');
+  if (!AUTH_URL) throw new AttestRefused(dt('addonNoAuthService'));
   const response = await net.fetch(`${AUTH_URL}${path}`, {
     ...init,
     headers: { Accept: 'application/json', ...(init?.body ? { 'Content-Type': 'application/json' } : {}) },
@@ -304,16 +305,16 @@ function proof(s: Session, host: string): string {
 async function authHeaders(url: URL, rejectedToken: string | null): Promise<Record<string, string>> {
   const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
   if (url.protocol !== 'https:' && !loopback) {
-    throw new AddonError('This addon asks for Plavia verification but isn’t using HTTPS', 'unauthenticated');
+    throw new AddonError(dt('addonNeedsHttps'), 'unauthenticated');
   }
   const s = await currentSession(rejectedToken);
   return { [TOKEN_HEADER]: s.token, [PROOF_HEADER]: proof(s, normalizeHost(url.hostname)) };
 }
 
 function rejectionMessage(code: string | null): string {
-  if (code === 'stale_proof') return 'This addon rejected the request because its clock, or this computer’s, is wrong';
-  if (code === 'unavailable') return 'This addon couldn’t check Plavia’s verification right now';
-  return `This addon didn’t accept Plavia’s verification${code ? ` (${code})` : ''}`;
+  if (code === 'stale_proof') return dt('addonStaleProof');
+  if (code === 'unavailable') return dt('addonAuthUnavailable');
+  return code ? dt('addonAuthRejectedCode', { code }) : dt('addonAuthRejected');
 }
 
 function authState(): AddonAuthState {
@@ -341,9 +342,9 @@ async function addonFetch(params: AddonFetchParams): Promise<AddonFetchResult> {
   try {
     url = new URL(params.url);
   } catch {
-    throw new AddonError('That is not a usable address', 'forbidden');
+    throw new AddonError(dt('addonBadUrl'), 'forbidden');
   }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new AddonError('Addons are reached over HTTP(S)', 'forbidden');
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new AddonError(dt('addonHttpOnly'), 'forbidden');
 
   let auth = params.auth === true;
   let authRetries = 0;
@@ -366,7 +367,7 @@ async function addonFetch(params: AddonFetchParams): Promise<AddonFetchResult> {
       });
     } catch (error) {
       const timedOut = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
-      throw new AddonError(timedOut ? 'The addon didn’t answer in time' : `Couldn’t reach the addon: ${String(error)}`, 'network');
+      throw new AddonError(timedOut ? dt('addonTimeout') : dt('addonUnreachable', { error: String(error) }), 'network');
     }
     const challenge = response.status === 401 ? response.headers.get('www-authenticate') : null;
     if (challenge && /^\s*Plavia/i.test(challenge)) {

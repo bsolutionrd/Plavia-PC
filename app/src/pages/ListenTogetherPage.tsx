@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { PageHeader } from '@/components/PageHeader';
 import { useSignedIn } from '@/data/music/queries';
+import { useT } from '@/i18n';
 import { cleanCode, inviteUrl } from '@/party/invite';
 import {
   controlsLocked,
@@ -38,6 +39,7 @@ const inviteCode = 'type-[700_40px/48px] tracking-[0.18em]';
  * start after the listener has interacted with the page.
  */
 export default function ListenTogetherPage() {
+  const t = useT();
   const params = useParams();
   const [search] = useSearchParams();
   const inviteCode = params.code ? cleanCode(params.code) : null;
@@ -47,7 +49,7 @@ export default function ListenTogetherPage() {
 
   return (
     <div className={settingsUi.centered}>
-      <PageHeader title="Listen Together" back fallback="/settings" />
+      <PageHeader title={t('listen.title')} back fallback="/settings" />
       <div className={settingsUi.body}>
         {state.code ? (
           <InParty />
@@ -63,15 +65,12 @@ export default function ListenTogetherPage() {
 }
 
 function SignInFirst() {
-  return (
-    <p className={`${settingsUi.footer} mb-4`}>
-      Listen Together uses your YouTube Music account for your name and picture in the party. Sign in on music.youtube.com,
-      then come back.
-    </p>
-  );
+  const t = useT();
+  return <p className={`${settingsUi.footer} mb-4`}>{t('listen.signIn')}</p>;
 }
 
 function StartOrJoin({ signedIn }: { signedIn: boolean }) {
+  const t = useT();
   const navigate = useNavigate();
   const [code, setCode] = useState('');
   const [settings, setSettings] = useState(partySettings);
@@ -84,18 +83,16 @@ function StartOrJoin({ signedIn }: { signedIn: boolean }) {
 
   return (
     <>
-      <p className={lede}>
-        Listen to the same music at the same moment with up to five devices. Anyone in the party can play, pause and skip.
-      </p>
+      <p className={lede}>{t('listen.lede')}</p>
       {!signedIn && <SignInFirst />}
       <section className={settingsUi.group}>
         <div className={settingsUi.row}>
           <span className={settingsUi.rowText}>
-            <span>Start a Party</span>
-            <span className={settingsUi.rowDetail}>Whatever you’re playing comes with you.</span>
+            <span>{t('listen.startParty')}</span>
+            <span className={settingsUi.rowDetail}>{t('listen.startDetail')}</span>
           </span>
           <button className={primary} disabled={!signedIn || create.isPending} onClick={() => create.mutate()}>
-            {create.isPending ? 'Starting…' : 'Start'}
+            {create.isPending ? t('listen.starting') : t('listen.start')}
           </button>
         </div>
         <form
@@ -106,65 +103,66 @@ function StartOrJoin({ signedIn }: { signedIn: boolean }) {
             if (cleaned) navigate(`/invite/${cleaned}`);
           }}
         >
-          <span>Join with a Code</span>
+          <span>{t('listen.joinCode')}</span>
           <span className="flex gap-2">
             <input
               className="w-[110px] flex-none rounded-[8px] border-0 bg-quaternary px-2.5 py-[5px] text-center type-body tracking-[0.12em] text-primary uppercase"
               value={code}
               maxLength={7}
               placeholder="ABC123"
-              aria-label="Party code"
+              aria-label={t('listen.partyCode')}
               onChange={(e) => setCode(e.currentTarget.value.toUpperCase())}
             />
             <button className={primary} type="submit" disabled={!cleanCode(code)}>
-              Join
+              {t('listen.join')}
             </button>
           </span>
         </form>
       </section>
 
-      <h2 className={settingsUi.sectionHeader}>You</h2>
+      <h2 className={settingsUi.sectionHeader}>{t('listen.you')}</h2>
       <section className={settingsUi.group}>
         <label className={settingsUi.controlRow}>
-          <span>Name in parties</span>
+          <span>{t('listen.nameInParties')}</span>
           <input
             className={settingsUi.input}
-            placeholder="Your YouTube name"
+            placeholder={t('listen.youtubeName')}
             value={settings.nickname}
             maxLength={80}
             onChange={(e) => update({ nickname: e.currentTarget.value })}
           />
         </label>
         <label className={settingsUi.controlRow}>
-          <span>Party server</span>
+          <span>{t('listen.partyServer')}</span>
           <input
             className={settingsUi.input}
-            placeholder="Plavia’s server"
+            placeholder={t('listen.plaviaServer')}
             value={settings.customServer}
             onChange={(e) => update({ customServer: e.currentTarget.value })}
           />
         </label>
       </section>
-      <p className={settingsUi.footer}>Leave the server empty to use Plavia’s. Anyone joining your party uses the server it’s on.</p>
+      <p className={settingsUi.footer}>{t('listen.serverHint')}</p>
     </>
   );
 }
 
 /** An invite: who's in it, then a tap to join (the tap also lets the browser start audio). */
 function InviteCard({ code, server, signedIn }: { code: string; server: string | null; signedIn: boolean }) {
+  const t = useT();
   const preview = useQuery({ queryKey: ['party', 'preview', code, server], queryFn: () => previewParty(code, server), retry: false });
   const join = useMutation({ mutationFn: () => joinParty(code, server) });
   const data = preview.data;
   return (
     <div className={invite}>
       <p className={inviteCode}>{code}</p>
-      {preview.isPending && <p className={settingsUi.footer}>Looking up the party…</p>}
+      {preview.isPending && <p className={settingsUi.footer}>{t('listen.lookingUp')}</p>}
       {preview.isError && <p className={error}>{messageOf(preview.error)}</p>}
       {data && (
         <>
           <p className={lede}>
-            {data.hostName ? `${data.hostName}’s party` : 'A Listen Together party'}
-            {data.memberCount ? ` · ${data.memberCount} of ${data.maxMembers} listening` : ''}
+            {data.hostName ? t('listen.hostParty', { name: data.hostName }) : t('listen.aParty')}
+            {data.memberCount ? ` · ${t('listen.listeningCount', { count: data.memberCount, max: data.maxMembers })}` : ''}
           </p>
           <div className="flex gap-1.5">
             {data.members.map((m, i) => (
@@ -179,7 +177,7 @@ function InviteCard({ code, server, signedIn }: { code: string; server: string |
         disabled={!signedIn || join.isPending || data?.isFull || preview.isError}
         onClick={() => join.mutate()}
       >
-        {data?.isFull ? 'This party is full' : join.isPending ? 'Joining…' : 'Tap to Join'}
+        {data?.isFull ? t('listen.partyFull') : join.isPending ? t('listen.joining') : t('listen.tapToJoin')}
       </button>
     </div>
   );
@@ -195,6 +193,7 @@ function Avatar({ name, url, large = false }: { name: string; url: string | null
 }
 
 function InParty() {
+  const t = useT();
   const state = useParty();
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
@@ -204,18 +203,18 @@ function InParty() {
   const link = inviteUrl(state.code!, custom);
   useEffect(() => {
     if (!copied) return;
-    const t = setTimeout(() => setCopied(false), 1500);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(timer);
   }, [copied]);
 
   const status =
     state.connection === 'live'
       ? state.clockSynced
-        ? `In sync · ${state.roundTripMs} ms round trip`
-        : 'Measuring the clock…'
+        ? t('listen.inSync', { ms: state.roundTripMs })
+        : t('listen.measuring')
       : state.connection === 'connecting'
-        ? 'Reconnecting…'
-        : 'Offline';
+        ? t('listen.reconnecting')
+        : t('listen.offline');
 
   return (
     <>
@@ -228,12 +227,12 @@ function InParty() {
           title={link}
         >
           {copied ? <Check size={15} /> : <Copy size={15} />}
-          {copied ? 'Copied' : 'Copy Invite Link'}
+          {copied ? t('common.copied') : t('listen.copyInvite')}
         </button>
       </div>
 
       <h2 className={settingsUi.sectionHeader}>
-        Listening · {state.members.length} of {state.maxMembers}
+        {t('listen.listeningHeader', { count: state.members.length, max: state.maxMembers })}
       </h2>
       <section className={settingsUi.group}>
         {state.members.map((m) => (
@@ -241,13 +240,13 @@ function InParty() {
             <Avatar name={m.displayName} url={m.avatarUrl} />
             <span className={settingsUi.integrationName}>
               {m.displayName}
-              {m.memberId === state.you?.memberId && <span className="text-secondary"> (you)</span>}
+              {m.memberId === state.you?.memberId && <span className="text-secondary"> {t('listen.youSuffix')}</span>}
             </span>
             <span className={settingsUi.value}>
-              {m.isHost && <Crown size={14} aria-label="Host" />}
-              <span className="size-2 rounded-full bg-quaternary data-on:bg-green" data-on={m.connected || undefined} title={m.connected ? 'Connected' : 'Reconnecting'} />
+              {m.isHost && <Crown size={14} aria-label={t('listen.host')} />}
+              <span className="size-2 rounded-full bg-quaternary data-on:bg-green" data-on={m.connected || undefined} title={m.connected ? t('listen.connected') : t('listen.reconnectingStatus')} />
               {isHost && m.memberId !== state.you?.memberId && (
-                <button className={settingsUi.inlineButton} onClick={() => party.kick(m.memberId)} title="Remove from the party">
+                <button className={settingsUi.inlineButton} onClick={() => party.kick(m.memberId)} title={t('listen.removeFromParty')}>
                   <UserMinus size={13} />
                 </button>
               )}
@@ -256,28 +255,28 @@ function InParty() {
         ))}
       </section>
 
-      <h2 className={settingsUi.sectionHeader}>Party</h2>
+      <h2 className={settingsUi.sectionHeader}>{t('listen.party')}</h2>
       <section className={settingsUi.group}>
         <Toggle
-          label="AutoPlay"
-          detail="Keep the party going with similar music when the queue runs out."
+          label={t('playback.autoplay')}
+          detail={t('listen.autoplayDetail')}
           checked={state.playback.autoplayEnabled}
           onChange={(on) => !locked && party.setAutoplay(on)}
         />
         {isHost && (
           <Toggle
-            label="Only I control the music"
-            detail="Others can listen but not play, pause, skip or change the queue."
+            label={t('listen.hostOnly')}
+            detail={t('listen.hostOnlyDetail')}
             checked={state.hostOnlyControl}
             onChange={party.setHostOnlyControl}
           />
         )}
       </section>
-      {locked && <p className={settingsUi.footer}>The host controls the music in this party. You can still pause your own device.</p>}
+      {locked && <p className={settingsUi.footer}>{t('listen.hostControls')}</p>}
 
       {state.activity.length > 0 && (
         <>
-          <h2 className={settingsUi.sectionHeader}>Activity</h2>
+          <h2 className={settingsUi.sectionHeader}>{t('listen.activity')}</h2>
           <section className={settingsUi.group}>
             {state.activity.slice(0, 8).map((a, i) => (
               <div key={i} className={settingsUi.row}>
@@ -296,7 +295,7 @@ function InParty() {
 
       <button className="mx-4 mt-6 inline-flex items-center gap-1.5 type-body-emphasized text-red" onClick={() => void leaveParty().then(() => navigate('/settings/listen-together'))}>
         <LogOut size={15} />
-        Leave Party
+        {t('listen.leave')}
       </button>
     </>
   );

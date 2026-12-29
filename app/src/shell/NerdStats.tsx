@@ -6,6 +6,7 @@ import type { AutoDJSnapshot } from '@/playback/automix';
 import type { analyzer as Analyzer } from '@/playback/automix/analysis/analyzer';
 import type { NowPlaying } from '@/state/player';
 import { usePlayer } from '@/state/player';
+import { t, useT } from '@/i18n';
 
 /**
  * Stats for nerds, under the artist in the full-screen player (the phone's
@@ -13,6 +14,7 @@ import { usePlayer } from '@/state/player';
  * Automix is doing. Nothing at all while the setting is off.
  */
 export function NerdStats() {
+  const tr = useT();
   const show = usePlayer((s) => s.showNerdStats);
   const nowPlaying = usePlayer((s) => s.nowPlaying);
   const automix = usePlayer((s) => s.automix);
@@ -38,9 +40,9 @@ export function NerdStats() {
     // The phone's shadow: free on the dark mesh, and what keeps it legible over a bright music video.
     <div className="mt-1 flex min-w-0 flex-col gap-px type-[500_11px/14px] tabular-nums [text-shadow:0_1px_4px_rgb(0_0_0/0.55)]">
       <span className="truncate text-secondary">
-        {stream ?? 'Measuring the stream…'}
+        {stream ?? tr('stats.measuring')}
         {/* The phone's "Upgrading Quality": a second look is running on the addons. */}
-        {upgrading && (bitPerfectPref ? ' · Upgrading To Bit-Perfect…' : ' · Upgrading quality…')}
+        {upgrading && (bitPerfectPref ? tr('stats.upgradingBitPerfect') : tr('stats.upgradingQualitySuffix'))}
       </span>
       {exclusiveLine && <span className="truncate text-emerald-300/85">{exclusiveLine}</span>}
       {automix && <AutomixLine videoId={nowPlaying.videoId} />}
@@ -57,43 +59,56 @@ export function describeStream(np: NowPlaying): string | null {
     s.bitDepth ? `${s.bitDepth}-bit` : null,
     s.sampleRateHz ? `${+(s.sampleRateHz / 1000).toFixed(1)} kHz` : null,
     s.bitrateKbps ? `${s.bitrateKbps} kbps` : null,
-    s.channels ? ({ 1: 'Mono', 2: 'Stereo' } as Record<number, string>)[s.channels] ?? `${s.channels} channels` : null,
+    s.channels
+      ? s.channels === 1
+        ? t('stats.mono')
+        : s.channels === 2
+          ? t('stats.stereo')
+          : t('stats.channels', { count: s.channels })
+      : null,
     s.itag ? `itag ${s.itag}` : null,
     // Local Storage download, an addon by name ("Unified addon"), or YouTube by client and mode.
-    s.mode === 'local' ? 'Local Storage' : s.mode === 'addon' ? `${s.client} addon` : `${s.client} ${s.mode}`,
+    s.mode === 'local' ? t('stats.localStorage') : s.mode === 'addon' ? t('stats.addon', { name: s.client }) : `${s.client} ${s.mode}`,
   ];
   return parts.filter(Boolean).join(' · ');
 }
 
 /** Automix's line: both songs' analysis while it waits, the blend once one is planned. Both sides always named. */
 function AutomixLine({ videoId }: { videoId: string }) {
+  const tr = useT();
   const state = usePlayer((s) => s.automixState);
   const nextInQueue = usePlayer((s) => s.queue[s.index + 1]?.track.videoId ?? null);
   const inParty = useParty((s) => !!s.code);
   const analyzer = useAnalyzer();
 
   let text: string;
-  if (inParty) text = 'Automix: stopped in Listen Together';
+  if (inParty) text = tr('stats.automixStopped');
   else if (state?.state === 'scheduled' && state.plan) text = describeBlend(state);
-  else if (state?.loop) text = `Automix · loop mix ready · ${describeLoop(state)}`;
+  else if (state?.loop) text = tr('stats.automixLoopReady', { detail: describeLoop(state) });
   else {
     // This song is read where it will be mixed out (its ending's grid), the next where it comes in (its opening's).
     const label = (id: string | null, outgoing: boolean) => {
-      if (!id || !analyzer) return 'waiting';
+      if (!id || !analyzer) return tr('stats.waiting');
       const a = analyzer.get(id);
       if (a) {
         const g = outgoing && a.tailGrid !== undefined ? a.tailGrid : a.bpm ? { bpm: a.bpm, gridConfidence: a.gridConfidence } : null;
         const key = a.camelot ? ` ${a.camelot.num}${a.camelot.letter}` : '';
-        const video = a.musicVideo ? ', music video: no loop' : '';
-        if (!g) return `analysed (no beat${key}${video})`;
-        const grid = g.gridConfidence >= 0.2 ? `grid ${g.gridConfidence.toFixed(2)}` : `weak grid ${g.gridConfidence.toFixed(2)}`;
-        return `analysed (${Math.round(g.bpm)} BPM${key}, ${grid}${video})`;
+        const video = a.musicVideo ? tr('stats.musicVideoNoLoop') : '';
+        if (!g) return tr('stats.analysedNoBeat', { key, video });
+        const grid =
+          g.gridConfidence >= 0.2
+            ? tr('stats.grid', { value: g.gridConfidence.toFixed(2) })
+            : tr('stats.weakGrid', { value: g.gridConfidence.toFixed(2) });
+        return tr('stats.analysed', { bpm: Math.round(g.bpm), key, grid, video });
       }
       const status = analyzer.statusOf(id);
-      return status === 'analyzing' ? 'analysing…' : status === 'error' ? 'failed' : 'waiting';
+      return status === 'analyzing' ? tr('stats.analysing') : status === 'error' ? tr('stats.failed') : tr('stats.waiting');
     };
     const next = state?.nextKey ?? nextInQueue;
-    text = `Automix · this song: ${label(videoId, true)} · next: ${next ? label(next, false) : 'none'}`;
+    text = tr('stats.automixThisNext', {
+      current: label(videoId, true),
+      next: next ? label(next, false) : tr('stats.noneNext'),
+    });
   }
   // Dimmer than the stream line: that one describes the audio, this one the app.
   return <span className="truncate text-tertiary">{text}</span>;
@@ -104,24 +119,46 @@ function describeLoop(state: AutoDJSnapshot): string {
   const l = state.loop!;
   const from = Math.round(l.out.bpm);
   const to = Math.round(l.in.bpm / l.fold);
-  const tempo = from === to ? `${from} BPM` : `${from} → ${to} BPM over ${l.rampBars} bars`;
-  const fold = l.fold === 1 ? '' : l.fold > 1 ? ' (next in double time)' : ' (next in half time)';
-  const side = (p: typeof l.out) => `${p.bars}-bar, clear by ${p.checkedBy}`;
-  return `out ${side(l.out)} · in ${side(l.in)} · ${tempo}${fold}`;
+  const tempo = from === to ? t('stats.bpm', { bpm: from }) : t('stats.bpmRamp', { from, to, bars: l.rampBars });
+  const fold = l.fold === 1 ? '' : l.fold > 1 ? t('stats.doubleTime') : t('stats.halfTime');
+  const checked = (by: string) => (by === 'lyrics' ? t('stats.checkedLyrics') : by === 'mask' ? t('stats.checkedMask') : by);
+  const side = (p: typeof l.out) => t('stats.loopSide', { bars: p.bars, checkedBy: checked(p.checkedBy) });
+  return t('stats.loopDetail', { out: side(l.out), in: side(l.in), tempo, fold });
+}
+
+function automixReason(reason: string | null | undefined): string {
+  if (!reason) return '';
+  if (reason === 'this song has no beat grid at its end') return t('stats.noEndGrid');
+  if (reason === 'next song has no beat grid') return t('stats.noNextGrid');
+  const apart = /^tempos (\d+)% apart$/.exec(reason);
+  if (apart) return t('stats.temposApart', { count: Number(apart[1]) });
+  return reason;
 }
 
 function describeBlend(state: AutoDJSnapshot): string {
   const plan = state.plan!;
   const when =
-    state.startsInSec !== null && state.startsInSec > 0 ? `in ${Math.ceil(state.startsInSec)} s` : 'now';
+    state.startsInSec !== null && state.startsInSec > 0
+      ? t('stats.inSeconds', { count: Math.ceil(state.startsInSec) })
+      : t('stats.now');
   if (plan.style === 'loop' && state.loop) {
-    return `Automix · ${state.startsInSec !== null && state.startsInSec > 0 ? `loop mix ${when}` : 'looping'} · ${describeLoop(state)}`;
+    return t('stats.automixLooping', {
+      phase: state.startsInSec !== null && state.startsInSec > 0 ? t('stats.loopMixWhen', { when }) : t('stats.looping'),
+      detail: describeLoop(state),
+    });
   }
-  if (plan.style === 'crossfade') return `Automix · crossfading ${when} · ${Math.round(plan.durationSec)} s · ${plan.reason ?? 'no beat match'}`;
+  if (plan.style === 'crossfade')
+    return t('stats.automixCrossfade', {
+      when,
+      duration: Math.round(plan.durationSec),
+      reason: plan.reason ? automixReason(plan.reason) : t('stats.noBeatMatch'),
+    });
   const bars = state.beatSec ? Math.round(plan.durationSec / (4 * state.beatSec)) : null;
-  if (plan.style === 'filter') return `Automix · filter mix ${when} · ${bars ? `${bars} bars` : `${plan.durationSec.toFixed(1)} s`} · ${plan.reason}`;
-  const stretch = Math.abs(plan.rate - 1) < 0.0005 ? 'same tempo' : `next at ${plan.rate.toFixed(3)}×`;
-  return `Automix · mixing ${when} · ${bars ? `${bars} bars` : `${plan.durationSec.toFixed(1)} s`} · ${stretch}`;
+  const span = bars ? t('stats.barsCount', { count: bars }) : t('stats.durationSec', { value: plan.durationSec.toFixed(1) });
+  if (plan.style === 'filter') return t('stats.automixFilter', { when, span, reason: automixReason(plan.reason) });
+  const stretch =
+    Math.abs(plan.rate - 1) < 0.0005 ? t('stats.sameTempo') : t('stats.nextAt', { rate: plan.rate.toFixed(3) });
+  return t('stats.automixMixing', { when, span, stretch });
 }
 
 /** The analysis queue, once the Automix code is loaded; re-renders as its statuses change. */

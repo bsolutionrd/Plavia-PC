@@ -2,6 +2,7 @@ import { ArrowUpRight, ChevronsUpDown } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { Menu, MenuHeader, MenuItem, MenuSeparator } from '@/components/Menu';
 import { useRefreshYtAuth, useSelectChannel, useSetConnected, useYtAuth } from '@/extension/useYtAuth';
+import { useT } from '@/i18n';
 
 const SIGN_IN_URL = 'https://accounts.google.com/ServiceLogin?service=youtube&continue=https://music.youtube.com/';
 
@@ -55,6 +56,7 @@ function Avatar({ src, name, size }: { src: string | null; name: string; size: n
  * Google's own sign-in; the extension notices the new session and this updates itself.
  */
 export function AccountButton() {
+  const t = useT();
   const status = useYtAuth();
   const select = useSelectChannel();
   const connect = useSetConnected();
@@ -69,14 +71,14 @@ export function AccountButton() {
     return (
       <a className={googlePill} href={SIGN_IN_URL} target="_blank" rel="noreferrer">
         <GoogleIcon size={18} />
-        <span>Continue with Google</span>
+        <span>{t('accountButton.continueGoogle')}</span>
       </a>
     );
   }
   if (!auth.connected) {
     return (
       <button className={pill} onClick={() => connect.mutate(true)} disabled={connect.isPending}>
-        Connect YouTube Music
+        {t('accountButton.connectYt')}
       </button>
     );
   }
@@ -89,7 +91,7 @@ export function AccountButton() {
         onClick={() => refresh.mutate()}
         disabled={refresh.isPending}
       >
-        {refresh.isPending ? 'Reading account…' : 'Retry YouTube Sign-In'}
+        {refresh.isPending ? t('accountButton.reading') : t('accountButton.retrySignIn')}
       </button>
     );
   }
@@ -110,7 +112,7 @@ export function AccountButton() {
         {multiple && <ChevronsUpDown size={14} strokeWidth={2} className="flex-none text-secondary" />}
       </button>
       {anchor && (
-        <Menu anchor={anchor} placement="above-start" onClose={close} label="Account">
+        <Menu anchor={anchor} placement="above-start" onClose={close} label={t('common.account')}>
           {auth.accounts.map((account) => (
             <div key={account.authUser} role="group" aria-label={account.email ?? account.name}>
               <MenuHeader>{account.email ?? account.name}</MenuHeader>
@@ -119,7 +121,7 @@ export function AccountButton() {
                   key={channel.id}
                   checked={channel.id === active.id}
                   icon={<Avatar src={channel.avatarUrl} name={channel.name} size={20} />}
-                  trailing={channel.brand ? 'Brand' : undefined}
+                  trailing={channel.brand ? t('accountButton.brand') : undefined}
                   onSelect={() => {
                     close();
                     if (channel.id !== active.id) select.mutate(channel.id);
@@ -138,7 +140,7 @@ export function AccountButton() {
             }}
             trailing={<ArrowUpRight size={13} />}
           >
-            Add Account
+            {t('accountButton.addAccount')}
           </MenuItem>
           <MenuItem
             destructive
@@ -147,7 +149,7 @@ export function AccountButton() {
               connect.mutate(false);
             }}
           >
-            Disconnect from Plavia
+            {t('accountButton.disconnect')}
           </MenuItem>
         </Menu>
       )}

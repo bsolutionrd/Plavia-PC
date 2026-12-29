@@ -6,6 +6,7 @@ import { playList, shuffleList } from '@/components/music/play';
 import { LoadError, LoadMoreError, NeedsExtension } from '@/components/music/States';
 import { TrackList } from '@/components/music/TrackList';
 import { drainPlaylist, usePlaylist, useYouTubeReady } from '@/data/music/queries';
+import { useT } from '@/i18n';
 import { useArtworkColor } from '@/lib/artworkColor';
 import { usePageTint } from '@/lib/usePageTint';
 import { PlaylistSkeleton } from '@/skeletons/PageSkeletons';
@@ -13,6 +14,7 @@ import { detailFooter } from './pageStyles';
 
 /** A playlist (report §14): header, then the artwork track list, loading on as you scroll. */
 export default function PlaylistPage() {
+  const t = useT();
   const id = decodeURIComponent(useParams().id ?? '');
   const { missing } = useYouTubeReady();
   const playlist = usePlaylist(id);
@@ -86,10 +88,10 @@ export default function PlaylistPage() {
         />
       ) : (
         <div className="mx-(--body-gutter) py-10 text-center type-body text-secondary">
-          No songs matching “{controls.searchQuery.trim()}”
+          {t('playlist.noMatch', { query: controls.searchQuery.trim() })}
         </div>
       )}
-      {isFetchingNextPage && <div className="flex justify-center py-5 type-callout text-secondary">Loading more songs…</div>}
+      {isFetchingNextPage && <div className="flex justify-center py-5 type-callout text-secondary">{t('playlist.loadingMore')}</div>}
       {playlist.isFetchNextPageError && <LoadMoreError onRetry={() => void fetchNextPage()} />}
       <footer className={detailFooter}>
         <p>{header.meta}</p>

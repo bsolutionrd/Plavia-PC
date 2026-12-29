@@ -5,6 +5,7 @@ import { lyricsGet, onGranted, onUngrantedChange, ungrantedOrigins, urlWith } fr
 import { queryClient } from '@/lib/queryClient';
 import { HERO_BANNER_MIN_ASPECT } from '../artistHeroSource';
 import { normalized, num, obj, parse, parseArtistPage, parseCatalogArtist, str, type AppleArtistArt, type Json } from './artistPage';
+import { t } from '@/i18n';
 import { useAppleSettings } from './motionArt';
 import { appleWebToken } from './webToken';
 
@@ -33,12 +34,12 @@ async function artistRef(name: string): Promise<{ pageUrl: string; artistId: str
   }
 
   const token = await appleWebToken();
-  if (!token) throw new Error('Apple Music is out of reach');
+  if (!token) throw new Error(t('track.appleOutOfReach'));
   const search = await lyricsGet(
     urlWith(`https://amp-api.music.apple.com/v1/catalog/${storefront}/search`, { term: name, types: 'artists', limit: 5, l: 'en-US' }),
     { route: 'extension', headers: { Authorization: `Bearer ${token}` } },
   );
-  if (!search) throw new Error('Apple Music search failed');
+  if (!search) throw new Error(t('track.appleSearchFailed'));
   const artists = (obj(obj(obj(parse(search))?.results)?.artists)?.data as Json[] | undefined) ?? [];
   const hit = artists.find((a) => normalized(str(obj(a.attributes)?.name)) === key);
   const pageUrl = hit ? str(obj(hit.attributes)?.url).split('?')[0] || null : null;
@@ -89,7 +90,7 @@ export async function fetchAppleArtistArt(name: string): Promise<AppleArtistArt 
     }
     if (catalogArt) return catalogArt;
   }
-  if (!html) throw new Error('Apple Music artist page out of reach');
+  if (!html) throw new Error(t('track.appleArtistOutOfReach'));
   return pageArt;
 }
 

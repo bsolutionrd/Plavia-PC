@@ -16,6 +16,7 @@ import { PlaylistChoices } from '@/components/music/TrackMenu';
 import { prepareTracks, type ListContext } from '@/components/music/play';
 import { useSignedIn } from '@/data/music/queries';
 import type { Track } from '@/data/music/types';
+import { useT, type MessageKey } from '@/i18n';
 import {
   cancelAlbumDownload,
   collectionDownloadProgress,
@@ -29,11 +30,11 @@ import { copyText, toast } from '@/state/toast';
 
 export type AlbumSortOrder = 'default' | 'title-asc' | 'title-desc' | 'reverse';
 
-const SORT_OPTIONS: { value: AlbumSortOrder; label: string }[] = [
-  { value: 'default', label: 'Default order' },
-  { value: 'title-asc', label: 'Alphabetical (A to Z)' },
-  { value: 'title-desc', label: 'Alphabetical (Z to A)' },
-  { value: 'reverse', label: 'Reverse order' },
+const SORT_OPTIONS: { value: AlbumSortOrder; label: MessageKey }[] = [
+  { value: 'default', label: 'menu.defaultOrder' },
+  { value: 'title-asc', label: 'menu.alphaAsc' },
+  { value: 'title-desc', label: 'menu.alphaDesc' },
+  { value: 'reverse', label: 'menu.reverseOrder' },
 ];
 
 export function sortAlbumTracks(tracks: Track[], sort: AlbumSortOrder): Track[] {
@@ -106,6 +107,7 @@ function AlbumDownloadMenuRow({
   playableTracks: Track[];
   onClose: () => void;
 }) {
+  const t = useT();
   const batch = useDownloads((s) => s.collections[albumId]);
   const active = useDownloads((s) => s.active);
   const downloaded = useDownloads((s) => s.downloaded);
@@ -153,15 +155,15 @@ function AlbumDownloadMenuRow({
             <DownloadProgressRing fraction={fraction} size={17} stopSquare />
           </span>
         }
-        description={`${batch.completed} of ${batch.total} song${batch.total === 1 ? '' : 's'}`}
+        description={t(batch.total === 1 ? 'menu.songsOf' : 'menu.songsOfPlural', { completed: batch.completed, total: batch.total })}
         trailing={
           <span className="type-caption-1 font-semibold text-primary tabular-nums">
-            {pct > 0 ? `${pct}% · Cancel` : 'Cancel'}
+            {pct > 0 ? t('menu.pctCancel', { pct }) : t('common.cancel')}
           </span>
         }
         onSelect={() => cancelAlbumDownload(albumId)}
       >
-        Downloading
+        {t('menu.downloading')}
       </MenuItem>
     );
   }
@@ -174,13 +176,13 @@ function AlbumDownloadMenuRow({
             <DownloadedIcon size={17} />
           </span>
         }
-        trailing={<span className="type-caption-1 font-medium text-primary">Remove</span>}
+        trailing={<span className="type-caption-1 font-medium text-primary">{t('common.remove')}</span>}
         onSelect={() => {
           onClose();
           void removeAlbumDownloads(albumTitle, uniqueTracks);
         }}
       >
-        Downloaded
+        {t('menu.downloaded')}
       </MenuItem>
     );
   }
@@ -188,11 +190,11 @@ function AlbumDownloadMenuRow({
   return (
     <MenuItem
       icon={<DownloadIcon size={17} />}
-      description={downloadedCount > 0 ? `${remainingCount} of ${uniqueTracks.length} remaining` : null}
+      description={downloadedCount > 0 ? t('menu.remaining', { count: remainingCount, total: uniqueTracks.length }) : null}
       disabled={uniqueTracks.length === 0}
       onSelect={() => void downloadAlbum(albumId, albumTitle, uniqueTracks)}
     >
-      Download all
+      {t('menu.downloadAll')}
     </MenuItem>
   );
 }
@@ -212,6 +214,7 @@ function AlbumMenuItems({
   shareUrl: string | null;
   onClose: () => void;
 }) {
+  const t = useT();
   const [view, setView] = useState<'main' | 'playlists'>('main');
   const signedIn = useSignedIn();
 
@@ -235,7 +238,7 @@ function AlbumMenuItems({
             trailing={<ChevronRight size={14} />}
             onSelect={() => setView('playlists')}
           >
-            Add to playlist
+            {t('menu.addToPlaylist')}
           </MenuItem>
           <MenuSeparator />
         </>
@@ -246,10 +249,10 @@ function AlbumMenuItems({
         onSelect={() => {
           onClose();
           playNext(playableTracks, context.source);
-          toast('Playing next');
+          toast(t('menu.playingNext'));
         }}
       >
-        Play next
+        {t('menu.playNext')}
       </MenuItem>
       <MenuItem
         icon={<PlayLastIcon size={17} />}
@@ -257,10 +260,10 @@ function AlbumMenuItems({
         onSelect={() => {
           onClose();
           addToQueue(playableTracks, context.source);
-          toast('Added to queue');
+          toast(t('menu.addedToQueue'));
         }}
       >
-        Add to queue
+        {t('menu.addToQueue')}
       </MenuItem>
       <MenuSeparator />
       <AlbumDownloadMenuRow
@@ -276,10 +279,10 @@ function AlbumMenuItems({
             icon={<ShareIcon size={17} />}
             onSelect={() => {
               onClose();
-              void copyText(shareUrl, 'Link copied');
+              void copyText(shareUrl, t('common.linkCopied'));
             }}
           >
-            Share
+            {t('common.share')}
           </MenuItem>
         </>
       )}
@@ -324,6 +327,8 @@ export function AlbumActions({
   kind?: 'album' | 'playlist';
   shareUrl?: string | null;
 }) {
+  const t = useT();
+  const kindLabel = t(kind === 'playlist' ? 'common.playlist' : 'common.album');
   const [sortAnchor, setSortAnchor] = useState<HTMLElement | null>(null);
   const [moreAnchor, setMoreAnchor] = useState<HTMLElement | null>(null);
   const pillRef = useRef<HTMLDivElement>(null);
@@ -373,11 +378,11 @@ export function AlbumActions({
           className={`${detailButton.circle} shrink-0 transition-[opacity,transform] duration-200 ${
             searchOpen ? 'pointer-events-none scale-75 opacity-0' : 'scale-100 opacity-100'
           }`}
-          aria-label={`Sort ${kind}`}
+          aria-label={t('menu.sortKind', { kind: kindLabel })}
           aria-haspopup="menu"
           aria-expanded={sortAnchor !== null}
           data-open={sortAnchor !== null || undefined}
-          title="Order"
+          title={t('common.order')}
           onClick={(event) => {
             event.stopPropagation();
             setMoreAnchor(null);
@@ -393,9 +398,9 @@ export function AlbumActions({
           className={`${detailButton.circle} ml-2.5 shrink-0 transition-[opacity,transform] duration-200 ${
             searchOpen ? 'pointer-events-none scale-75 opacity-0' : 'scale-100 opacity-100'
           }`}
-          aria-label={`Search ${kind}`}
+          aria-label={t('menu.searchKind', { kind: kindLabel })}
           aria-expanded={searchOpen}
-          title="Search"
+          title={t('common.search')}
           onClick={onOpenSearch}
         >
           <Search size={17} strokeWidth={2.1} />
@@ -415,8 +420,8 @@ export function AlbumActions({
                   onCloseSearch();
                 }
               }}
-              placeholder={`Find in ${kind}`}
-              aria-label={`Filter songs in ${kind}`}
+              placeholder={t('menu.findIn', { kind: kindLabel })}
+              aria-label={t('menu.filterSongsIn', { kind: kindLabel })}
               autoComplete="off"
               spellCheck={false}
               className="m-0 min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 type-body text-primary shadow-none outline-none placeholder:text-tertiary focus:outline-none"
@@ -429,8 +434,8 @@ export function AlbumActions({
             <button
               type="button"
               onClick={onCloseSearch}
-              aria-label={`Close ${kind} search`}
-              title="Close"
+              aria-label={t('menu.closeSearch', { kind: kindLabel })}
+              title={t('common.close')}
               className="grid size-6 shrink-0 place-items-center rounded-full text-secondary transition-colors hover:bg-quaternary hover:text-primary"
             >
               <X size={14} strokeWidth={2.2} />
@@ -442,8 +447,8 @@ export function AlbumActions({
         <button
           type="button"
           className={`${detailButton.circle} animate-fade`}
-          aria-label={`Cancel download for ${albumTitle}`}
-          title={batchPct > 0 ? `Cancel download (${batchPct}%)` : 'Cancel download'}
+          aria-label={t('menu.cancelDownloadFor', { name: albumTitle })}
+          title={batchPct > 0 ? t('menu.cancelDownloadPct', { pct: batchPct }) : t('menu.cancelDownload')}
           onClick={(event) => {
             event.stopPropagation();
             cancelAlbumDownload(albumId);
@@ -455,11 +460,11 @@ export function AlbumActions({
       <button
         type="button"
         className={detailButton.circle}
-        aria-label={`More options for ${albumTitle}`}
+        aria-label={t('common.moreOptionsFor', { name: albumTitle })}
         aria-haspopup="menu"
         aria-expanded={moreAnchor !== null}
         data-open={moreAnchor !== null || undefined}
-        title="More"
+        title={t('common.more')}
         onClick={(event) => {
           event.stopPropagation();
           setSortAnchor(null);
@@ -473,10 +478,10 @@ export function AlbumActions({
           anchor={sortAnchor}
           placement="below-end"
           onClose={closeSort}
-          label={`Order ${albumTitle}`}
+          label={t('menu.orderNamed', { name: albumTitle })}
           panelClassName="w-[228px]"
         >
-          <MenuHeader>Order</MenuHeader>
+          <MenuHeader>{t('common.order')}</MenuHeader>
           {SORT_OPTIONS.map((option) => (
             <MenuItem
               key={option.value}
@@ -486,7 +491,7 @@ export function AlbumActions({
                 closeSort();
               }}
             >
-              {option.label}
+              {t(option.label)}
             </MenuItem>
           ))}
         </Menu>

@@ -1,5 +1,6 @@
 import { PageHeader } from '@/components/PageHeader';
 import { SkeletonBlock, SkeletonLine } from '@/components/Skeleton';
+import { useT } from '@/i18n';
 import { DetailSkeleton } from './DetailSkeleton';
 import { ShelfSkeleton } from './ShelfSkeleton';
 
@@ -9,9 +10,10 @@ import { ShelfSkeleton } from './ShelfSkeleton';
 const sectionTitle = 'mx-(--body-gutter) mt-3';
 
 export function HomeSkeleton() {
+  const t = useT();
   return (
     <div aria-busy="true">
-      <PageHeader title="Home" />
+      <PageHeader title={t('home.title')} />
       <ShelfSkeleton kind="editorial" />
       <ShelfSkeleton kind="tracks" />
       <ShelfSkeleton kind="square" />
@@ -21,9 +23,10 @@ export function HomeSkeleton() {
 }
 
 export function NewSkeleton() {
+  const t = useT();
   return (
     <div aria-busy="true">
-      <PageHeader title="New" />
+      <PageHeader title={t('new.title')} />
       <ShelfSkeleton kind="editorial" title={false} />
       <ShelfSkeleton kind="tracks" />
       <ShelfSkeleton kind="square" />

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('electron', () => ({
   app: {
     getPath: () => 'C:\\tmp',
+    getLocale: () => 'en-US',
     on: () => {},
     whenReady: () => Promise.resolve(),
     quit: () => {},

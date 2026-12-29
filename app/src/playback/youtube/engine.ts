@@ -7,6 +7,7 @@ import { timed, trackLog } from '../trackLog';
 import { resolveLocalDownload, type ResolvedLocalDownload } from '../downloadedStore';
 import { botguard } from './botguard';
 import { config } from '@/config';
+import { t } from '@/i18n';
 import { desktop } from '@/desktop';
 import { ytAuthSnapshot } from '@/extension/useYtAuth';
 import {
@@ -475,12 +476,12 @@ export class YouTubeEngine {
             if (error instanceof SupersededError) throw error;
             this.clearLocalAudio();
             if (videoId.startsWith('disk:')) {
-              throw new UnplayableError(`Couldn’t play downloaded file (${describe(error)})`);
+              throw new UnplayableError(t('player.couldntPlayDownload', { reason: describe(error) }));
             }
             trackLog.w(`local file playback failed (${describe(error)}); falling back to stream`, videoId);
           }
         } else if (videoId.startsWith('disk:')) {
-          throw new UnplayableError('Downloaded file is missing from Music/Plavia/songs');
+          throw new UnplayableError(t('player.missingDownload'));
         }
       }
 
@@ -491,7 +492,7 @@ export class YouTubeEngine {
       if (isAddonKey(videoId)) {
         const resolved = await timed('addon stream', videoId, () => streamForKey(videoId));
         this.checkCurrent(generation);
-        if (!resolved) throw new UnplayableError('The addon has no stream for this track');
+        if (!resolved) throw new UnplayableError(t('player.addonNoStream'));
         return await this.startAddonStream(player, videoId, resolved, meta, startSec, autoplay, generation, allowExclusive);
       }
       // A YouTube Music track: its addon copy is looked for from the start

@@ -32,6 +32,7 @@ import { isTrackRowCurrent } from '@/components/music/nowPlayingMatch';
 import { playList, shuffleList, type ListContext } from '@/components/music/play';
 import type { Track } from '@/data/music/types';
 import { desktop } from '@/desktop';
+import { t, useLocaleStore, useT, type MessageKey } from '@/i18n';
 import {
   cancelAlbumDownload,
   cancelDownload,
@@ -83,16 +84,22 @@ export interface DownloadedArtistGroup {
   totalBytes: number;
 }
 
-const SORT_OPTIONS: { value: DownloadsSort; label: string }[] = [
-  { value: 'recent', label: 'Recently downloaded' },
-  { value: 'title', label: 'Title (A to Z)' },
-  { value: 'artist', label: 'Artist' },
-  { value: 'album', label: 'Album' },
-  { value: 'largest', label: 'Largest size' },
+const SORT_OPTIONS: { value: DownloadsSort; label: MessageKey }[] = [
+  { value: 'recent', label: 'downloads.recentlyDownloaded' },
+  { value: 'title', label: 'downloads.titleAz' },
+  { value: 'artist', label: 'common.artist' },
+  { value: 'album', label: 'common.album' },
+  { value: 'largest', label: 'downloads.largest' },
 ];
 
-const DOWNLOADS_SOURCE = { title: 'Downloads', type: 'other' as const };
-const DOWNLOADS_CONTEXT: ListContext = { source: DOWNLOADS_SOURCE };
+function songCountLabel(count: number): string {
+  return t(count === 1 ? 'downloads.songCount' : 'downloads.songCountPlural', { count });
+}
+
+function albumCountLabel(count: number): string {
+  return t(count === 1 ? 'downloads.albumCount' : 'downloads.albumCountPlural', { count });
+}
+
 const DOWNLOADS_TABLE_COLS =
   'grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,36fr)_minmax(0,22fr)_minmax(0,24fr)_minmax(0,18fr)]';
 const DOWNLOADS_SONG_CELL = 'flex h-full min-w-0 items-center gap-3';
@@ -108,13 +115,13 @@ export function formatFileSize(bytes: number): string {
 
 export function formatTotalDuration(totalSec: number): string {
   const sec = Math.max(0, Math.round(totalSec));
-  if (sec <= 0) return '0 min';
-  if (sec < 60) return `${sec} sec`;
+  if (sec <= 0) return t('common.durationMin', { min: 0 });
+  if (sec < 60) return t('common.durationSec', { sec });
   const totalMin = Math.round(sec / 60);
   const hours = Math.floor(totalMin / 60);
   const mins = totalMin % 60;
-  if (!hours) return `${totalMin} min`;
-  return mins > 0 ? `${hours} hr ${mins} min` : `${hours} hr`;
+  if (!hours) return t('common.durationMin', { min: totalMin });
+  return mins > 0 ? t('common.durationHourMin', { hours, mins }) : t('common.durationHour', { hours });
 }
 
 function fallbackTrackFromPath(videoId: string, path: string): DownloadedTrackMeta {
@@ -197,10 +204,10 @@ export function sortDownloadedEntries(entries: DownloadedEntry[], sort: Download
 export function groupDownloadedAlbums(entries: DownloadedEntry[]): DownloadedAlbumGroup[] {
   const map = new Map<string, DownloadedAlbumGroup>();
   for (const entry of entries) {
-    const albumName = entry.track.album?.name?.trim() || 'Singles & Loose Tracks';
+    const albumName = entry.track.album?.name?.trim() || t('downloads.singlesLoose');
     const albumId = entry.track.album?.id ?? null;
     const key = albumId ? `id:${albumId}` : `name:${albumName.toLowerCase()}`;
-    const artistLine = entry.track.artists.map((a) => a.name).join(', ') || 'Unknown Artist';
+    const artistLine = entry.track.artists.map((a) => a.name).join(', ') || t('common.unknownArtist');
     const existing = map.get(key);
     if (existing) {
       existing.tracks.push(entry.track);
@@ -225,7 +232,7 @@ export function groupDownloadedArtists(entries: DownloadedEntry[]): DownloadedAr
   const map = new Map<string, DownloadedArtistGroup>();
   for (const entry of entries) {
     const primary = entry.track.artists[0];
-    const name = primary?.name?.trim() || 'Unknown Artist';
+    const name = primary?.name?.trim() || t('common.unknownArtist');
     const artistId = primary?.id ?? null;
     const key = artistId ? `id:${artistId}` : `name:${name.toLowerCase()}`;
     const existing = map.get(key);
@@ -250,9 +257,10 @@ export function groupDownloadedArtists(entries: DownloadedEntry[]): DownloadedAr
 const LOSSLESS_EXTS = new Set(['flac', 'alac', 'wav']);
 
 function DownloadQualitySymbol({ ext, className = 'text-secondary' }: { ext: string; className?: string }) {
+  const translate = useT();
   const upper = ext.toUpperCase();
   const lossless = LOSSLESS_EXTS.has(ext.toLowerCase());
-  const label = lossless ? `Lossless (${upper})` : `High quality (${upper})`;
+  const label = lossless ? translate('downloads.qualityLossless', { ext: upper }) : translate('downloads.qualityHigh', { ext: upper });
   return (
     <span
       title={label}
@@ -265,7 +273,8 @@ function DownloadQualitySymbol({ ext, className = 'text-secondary' }: { ext: str
 }
 
 function ArtistLinks({ artists, className }: { artists: Track['artists']; className?: string }) {
-  if (!artists.length) return <span className={className}>Unknown Artist</span>;
+  const translate = useT();
+  if (!artists.length) return <span className={className}>{translate('common.unknownArtist')}</span>;
   return (
     <span className={className}>
       {artists.map((artist, i) => {
@@ -342,6 +351,7 @@ function DownloadsHeroArt({
 
 /** Live active & failed downloads queue banner inspired by Android's DownloadManagerSheet. */
 function ActiveDownloadsStrip({ entriesById }: { entriesById: Map<string, DownloadedEntry> }) {
+  const translate = useT();
   const active = useDownloads((s) => s.active);
   const activeMeta = useDownloads((s) => s.activeMeta);
   const collections = useDownloads((s) => s.collections);
@@ -354,14 +364,14 @@ function ActiveDownloadsStrip({ entriesById }: { entriesById: Map<string, Downlo
 
   return (
     <section
-      aria-label="Active downloads"
+      aria-label={translate('downloads.active')}
       className="mx-(--body-gutter) mb-6 overflow-hidden rounded-[14px] bg-quinary shadow-[0_4px_20px_rgb(0_0_0/0.14)] ring-1 ring-white/10"
     >
       <div className="flex items-center justify-between border-b border-divider px-4 py-2.5 type-subhead-emphasized uppercase tracking-[0.08em] text-secondary">
-        <span>Active Queue</span>
+        <span>{translate('downloads.activeQueue')}</span>
         <span className="tabular-nums">
-          {collectionEntries.length + activeEntries.length} running
-          {failedEntries.length > 0 ? ` · ${failedEntries.length} failed` : ''}
+          {translate('downloads.running', { count: collectionEntries.length + activeEntries.length })}
+          {failedEntries.length > 0 ? ` · ${translate('downloads.failed', { count: failedEntries.length })}` : ''}
         </span>
       </div>
       <div className="divide-y divide-divider">
@@ -376,7 +386,7 @@ function ActiveDownloadsStrip({ entriesById }: { entriesById: Map<string, Downlo
               <div className="min-w-0 flex-1">
                 <div className="truncate type-body-emphasized text-primary">{batch.title}</div>
                 <div className="type-caption-1 text-secondary tabular-nums">
-                  Album · {batch.completed} of {batch.total} songs
+                  {translate('downloads.albumProgress', { completed: batch.completed, total: batch.total })}
                 </div>
               </div>
               {pct > 0 && <span className="type-caption-1 font-semibold text-primary tabular-nums">{pct}%</span>}
@@ -385,7 +395,7 @@ function ActiveDownloadsStrip({ entriesById }: { entriesById: Map<string, Downlo
                 onClick={() => cancelAlbumDownload(batch.albumId)}
                 className="rounded-pill bg-quaternary px-3 py-1 type-caption-1 font-semibold text-primary hover:brightness-125"
               >
-                Cancel
+                {translate('common.cancel')}
               </button>
             </div>
           );
@@ -411,9 +421,9 @@ function ActiveDownloadsStrip({ entriesById }: { entriesById: Map<string, Downlo
                 type="button"
                 onClick={() => cancelDownload(videoId)}
                 className="rounded-pill bg-quaternary px-2.5 py-1 type-caption-1 text-primary hover:brightness-125"
-                aria-label={`Cancel ${meta?.title ?? videoId}`}
+                aria-label={translate('common.cancelNamed', { name: meta?.title ?? videoId })}
               >
-                Cancel
+                {translate('common.cancel')}
               </button>
             </div>
           );
@@ -430,7 +440,7 @@ function ActiveDownloadsStrip({ entriesById }: { entriesById: Map<string, Downlo
               onClick={() => clearDownloadFailure(videoId)}
               className="rounded-pill bg-quaternary px-2.5 py-1 type-caption-1 text-secondary hover:text-primary"
             >
-              Dismiss
+              {translate('common.dismiss')}
             </button>
             {activeMeta[videoId] && (
               <button
@@ -438,7 +448,7 @@ function ActiveDownloadsStrip({ entriesById }: { entriesById: Map<string, Downlo
                 onClick={() => void downloadTrack(activeMeta[videoId]!)}
                 className="rounded-pill bg-quaternary px-2.5 py-1 type-caption-1 font-semibold text-primary hover:brightness-125"
               >
-                Retry
+                {translate('common.retry')}
               </button>
             )}
           </div>
@@ -453,7 +463,11 @@ function ActiveDownloadsStrip({ entriesById }: { entriesById: Map<string, Downlo
  * Songs · Artists · Albums tabs, quality & sidecar toggles, search/sort, and multi-select delete.
  */
 export default function DownloadsPage() {
+  const t = useT();
+  const locale = useLocaleStore((s) => s.resolved);
   const navigate = useNavigate();
+  const downloadsSource = { title: t('downloads.title'), type: 'other' as const };
+  const downloadsContext: ListContext = { source: downloadsSource };
   const downloaded = useDownloads((s) => s.downloaded);
   const meta = useDownloads((s) => s.meta);
 
@@ -520,10 +534,10 @@ export default function DownloadsPage() {
   }, [allEntries, normalizedQuery, sort]);
 
   const filteredTracks = useMemo(() => filteredEntries.map((e) => e.track), [filteredEntries]);
-  const albumGroups = useMemo(() => groupDownloadedAlbums(filteredEntries), [filteredEntries]);
-  const artistGroups = useMemo(() => groupDownloadedArtists(filteredEntries), [filteredEntries]);
+  const albumGroups = useMemo(() => groupDownloadedAlbums(filteredEntries), [filteredEntries, locale]);
+  const artistGroups = useMemo(() => groupDownloadedArtists(filteredEntries), [filteredEntries, locale]);
 
-  const allAlbumGroups = useMemo(() => groupDownloadedAlbums(allEntries), [allEntries]);
+  const allAlbumGroups = useMemo(() => groupDownloadedAlbums(allEntries), [allEntries, locale]);
   const collageArtworks = useMemo(() => {
     const unique: string[] = [];
     const seen = new Set<string>();
@@ -543,8 +557,8 @@ export default function DownloadsPage() {
     [allEntries],
   );
   const summaryParts = [
-    `${allEntries.length} ${allEntries.length === 1 ? 'song' : 'songs'}`,
-    allAlbumGroups.length > 0 ? `${allAlbumGroups.length} ${allAlbumGroups.length === 1 ? 'album' : 'albums'}` : null,
+    songCountLabel(allEntries.length),
+    allAlbumGroups.length > 0 ? albumCountLabel(allAlbumGroups.length) : null,
     totalBytes > 0 ? formatFileSize(totalBytes) : null,
     totalDurationSec > 0 ? formatTotalDuration(totalDurationSec) : null,
   ].filter(Boolean);
@@ -567,7 +581,7 @@ export default function DownloadsPage() {
     const ids = Array.from(selectedIds);
     if (!ids.length) return;
     exitSelection();
-    await removeDownloadsByIds(ids, `Removed ${ids.length} downloaded song${ids.length === 1 ? '' : 's'}`);
+    await removeDownloadsByIds(ids, t(ids.length === 1 ? 'downloads.removedSong' : 'downloads.removedSongs', { count: ids.length }));
   };
 
   const nowPlaying = usePlayer((s) => s.nowPlaying);
@@ -576,7 +590,7 @@ export default function DownloadsPage() {
   const togglePlay = usePlayer((s) => s.togglePlay);
   const { playNext } = usePlayer.getState();
 
-  const heroCurrent = activeSource?.type === DOWNLOADS_SOURCE.type && activeSource?.title === DOWNLOADS_SOURCE.title && Boolean(nowPlaying);
+  const heroCurrent = activeSource?.type === downloadsSource.type && activeSource?.title === downloadsSource.title && Boolean(nowPlaying);
   const heroPlaying = heroCurrent && playerPlaying;
 
   return (
@@ -591,8 +605,8 @@ export default function DownloadsPage() {
         />
 
         <div className="flex flex-col pt-[37px] [grid-area:headings] max-md:items-center max-md:pt-5">
-          <h1 className="type-large-title-emphasized leading-[30px]">Downloads</h1>
-          <p className="mt-1 type-large-title leading-[30px] text-key">Offline Library</p>
+          <h1 className="type-large-title-emphasized leading-[30px]">{t('downloads.title')}</h1>
+          <p className="mt-1 type-large-title leading-[30px] text-key">{t('downloads.offline')}</p>
           <p className="mt-1.5 type-callout-emphasized text-secondary">{summaryParts.join(' · ')}</p>
         </div>
 
@@ -602,9 +616,9 @@ export default function DownloadsPage() {
               type="button"
               className={detailButton.circle}
               disabled={filteredTracks.length === 0}
-              aria-label="Shuffle downloads"
-              title="Shuffle"
-              onClick={() => shuffleList(filteredTracks, DOWNLOADS_CONTEXT)}
+              aria-label={t('downloads.shuffle')}
+              title={t('common.shuffle')}
+              onClick={() => shuffleList(filteredTracks, downloadsContext)}
             >
               <Shuffle size={18} strokeWidth={2.2} />
             </button>
@@ -612,10 +626,10 @@ export default function DownloadsPage() {
               type="button"
               className={detailButton.pill}
               disabled={filteredTracks.length === 0}
-              onClick={() => playList(filteredTracks, 0, DOWNLOADS_CONTEXT)}
+              onClick={() => playList(filteredTracks, 0, downloadsContext)}
             >
               <PlayIcon size={18} />
-              <span>Play</span>
+              <span>{t('common.play')}</span>
             </button>
           </div>
 
@@ -624,8 +638,8 @@ export default function DownloadsPage() {
               type="button"
               className={detailButton.circle}
               onClick={() => setView((v) => (v === 'list' ? 'grid' : 'list'))}
-              aria-label={view === 'list' ? 'Grid view' : 'List view'}
-              title={view === 'list' ? 'Switch to grid' : 'Switch to list'}
+              aria-label={view === 'list' ? t('downloads.gridView') : t('downloads.listView')}
+              title={view === 'list' ? t('downloads.switchGrid') : t('downloads.switchList')}
             >
               {view === 'list' ? <LayoutGrid size={16} strokeWidth={2} /> : <List size={16} strokeWidth={2} />}
             </button>
@@ -643,10 +657,10 @@ export default function DownloadsPage() {
                 tabIndex={searchOpen ? -1 : 0}
                 aria-hidden={searchOpen}
                 className={`${detailButton.circle} shrink-0 ${searchOpen ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
-                aria-label="Sort downloads"
+                aria-label={t('downloads.sortDownloads')}
                 aria-haspopup="menu"
                 aria-expanded={sortAnchor !== null}
-                title="Sort"
+                title={t('common.sort')}
                 onClick={(e) => {
                   e.stopPropagation();
                   setMoreAnchor(null);
@@ -660,8 +674,8 @@ export default function DownloadsPage() {
                 tabIndex={searchOpen ? -1 : 0}
                 aria-hidden={searchOpen}
                 className={`${detailButton.circle} ml-2.5 shrink-0 ${searchOpen ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
-                aria-label="Search downloads"
-                title="Search"
+                aria-label={t('downloads.searchDownloads')}
+                title={t('common.search')}
                 onClick={() => setSearchOpen(true)}
               >
                 <Search size={17} strokeWidth={2.1} />
@@ -680,8 +694,8 @@ export default function DownloadsPage() {
                         setSearchQuery('');
                       }
                     }}
-                    placeholder="Find in downloads"
-                    aria-label="Filter downloaded songs"
+                    placeholder={t('downloads.findIn')}
+                    aria-label={t('downloads.filter')}
                     className="m-0 min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 type-body text-primary outline-none placeholder:text-tertiary"
                   />
                   <button
@@ -690,7 +704,7 @@ export default function DownloadsPage() {
                       setSearchOpen(false);
                       setSearchQuery('');
                     }}
-                    aria-label="Close download search"
+                    aria-label={t('downloads.closeSearch')}
                     className="grid size-6 shrink-0 place-items-center rounded-full text-secondary hover:bg-quaternary hover:text-primary"
                   >
                     <X size={14} strokeWidth={2.2} />
@@ -702,10 +716,10 @@ export default function DownloadsPage() {
             <button
               type="button"
               className={detailButton.circle}
-              aria-label="More download actions"
+              aria-label={t('downloads.moreActions')}
               aria-haspopup="menu"
               aria-expanded={moreAnchor !== null}
-              title="More"
+              title={t('common.more')}
               onClick={(e) => {
                 e.stopPropagation();
                 setSortAnchor(null);
@@ -725,14 +739,14 @@ export default function DownloadsPage() {
       <div className="mx-(--body-gutter) mb-5 flex flex-wrap items-center justify-between gap-3">
         <div
           role="tablist"
-          aria-label="Downloads views"
+          aria-label={t('downloads.views')}
           className="inline-flex items-center gap-0.5 rounded-pill bg-quinary p-[3px] shadow-[inset_0_0_0_0.75px_var(--systemQuaternary)]"
         >
           {(
             [
-              { id: 'songs', label: 'Songs', count: filteredEntries.length },
-              { id: 'artists', label: 'Artists', count: artistGroups.length },
-              { id: 'albums', label: 'Albums', count: albumGroups.length },
+              { id: 'songs', label: t('common.songs'), count: filteredEntries.length },
+              { id: 'artists', label: t('common.artists'), count: artistGroups.length },
+              { id: 'albums', label: t('common.albums'), count: albumGroups.length },
             ] as const
           ).map((item) => {
             const active = tab === item.id;
@@ -758,13 +772,13 @@ export default function DownloadsPage() {
 
         {selecting && (
           <div className="flex flex-wrap items-center gap-2 rounded-pill bg-quinary px-3 py-1 ring-1 ring-white/10">
-            <span className="type-callout-emphasized text-primary tabular-nums">{selectedIds.size} selected</span>
+            <span className="type-callout-emphasized text-primary tabular-nums">{t('downloads.selected', { count: selectedIds.size })}</span>
             <button
               type="button"
               onClick={() => setSelectedIds(new Set(filteredEntries.map((e) => e.videoId)))}
               className="rounded-pill px-2.5 py-0.5 type-caption-1 font-medium text-secondary hover:text-primary"
             >
-              Select all
+              {t('downloads.selectAll')}
             </button>
             {selectedIds.size > 0 && (
               <>
@@ -772,13 +786,13 @@ export default function DownloadsPage() {
                   type="button"
                   onClick={() => {
                     const chosen = filteredEntries.filter((e) => selectedIds.has(e.videoId)).map((e) => e.track);
-                    playNext(chosen, DOWNLOADS_SOURCE);
-                    toast(`Playing ${chosen.length} next`);
+                    playNext(chosen, downloadsSource);
+                    toast(t('downloads.playingNextCount', { count: chosen.length }));
                     exitSelection();
                   }}
                   className="rounded-pill bg-quaternary px-2.5 py-0.5 type-caption-1 font-medium text-primary hover:brightness-125"
                 >
-                  Play next
+                  {t('menu.playNext')}
                 </button>
                 <button
                   type="button"
@@ -786,7 +800,7 @@ export default function DownloadsPage() {
                   className="inline-flex items-center gap-1 rounded-pill bg-red/20 px-2.5 py-0.5 type-caption-1 font-semibold text-red hover:bg-red/30"
                 >
                   <Trash2 size={12} />
-                  <span>Remove</span>
+                  <span>{t('common.remove')}</span>
                 </button>
               </>
             )}
@@ -795,7 +809,7 @@ export default function DownloadsPage() {
               onClick={exitSelection}
               className="rounded-pill px-2 py-0.5 type-caption-1 font-semibold text-primary hover:bg-quaternary"
             >
-              Done
+              {t('common.done')}
             </button>
           </div>
         )}
@@ -807,9 +821,9 @@ export default function DownloadsPage() {
           <div className="mb-4 grid size-16 place-items-center rounded-full border border-white/15 bg-quaternary/80 text-primary shadow-md backdrop-blur-md">
             <Download size={28} strokeWidth={1.75} />
           </div>
-          <h2 className="type-title-2 text-primary">No Downloaded Songs</h2>
+          <h2 className="type-title-2 text-primary">{t('downloads.noSongs')}</h2>
           <p className="mt-1.5 max-w-[420px] type-body text-secondary">
-            Download individual tracks from any ⋯ menu or save an entire album using Download all. Files land in Music/Plavia/songs.
+            {t('downloads.emptyDetail')}
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
@@ -817,7 +831,7 @@ export default function DownloadsPage() {
               onClick={() => navigate('/settings/downloads')}
               className="rounded-pill bg-pill-bg px-5 py-1.5 type-callout-emphasized text-pill hover:opacity-90"
             >
-              Downloads Settings
+              {t('downloads.settings')}
             </button>
             {desktop?.downloads?.list && (
               <button
@@ -827,23 +841,23 @@ export default function DownloadsPage() {
                 className="inline-flex items-center gap-1.5 rounded-pill border-[0.75px] border-quaternary bg-quinary px-4 py-1.5 type-callout text-primary hover:bg-quaternary"
               >
                 <RefreshCw size={14} className={syncing ? 'animate-spin' : undefined} />
-                <span>Scan Folder</span>
+                <span>{t('downloads.scanFolder')}</span>
               </button>
             )}
           </div>
         </div>
       ) : filteredEntries.length === 0 ? (
         <div className="mx-(--body-gutter) py-14 text-center type-body text-secondary">
-          No downloaded music matching “{searchQuery.trim()}”
+          {t('downloads.noMatch', { query: searchQuery.trim() })}
         </div>
       ) : tab === 'songs' ? (
         view === 'grid' ? (
-          <ul className={`${seeAllGrid} mt-0!`} aria-label="Downloaded songs grid">
+          <ul className={`${seeAllGrid} mt-0!`} aria-label={t('downloads.grid')}>
             {filteredEntries.map((entry, idx) => {
-              const isCurrent = isTrackRowCurrent(nowPlaying, activeSource, entry.track, { source: DOWNLOADS_SOURCE });
+              const isCurrent = isTrackRowCurrent(nowPlaying, activeSource, entry.track, { source: downloadsSource });
               const isPlaying = isCurrent && playerPlaying;
               const checked = selectedIds.has(entry.videoId);
-              const onTogglePlay = () => (isCurrent ? togglePlay() : playList(filteredTracks, idx, DOWNLOADS_CONTEXT));
+              const onTogglePlay = () => (isCurrent ? togglePlay() : playList(filteredTracks, idx, downloadsContext));
               return (
                 <li key={entry.videoId} data-current={isCurrent || undefined} className="group flex min-w-0 flex-col">
                   <div className="group/art relative mb-2 overflow-hidden rounded-artwork-md bg-quinary artwork-stroke">
@@ -857,7 +871,7 @@ export default function DownloadsPage() {
                     {selecting ? (
                       <button
                         type="button"
-                        aria-label={`Select ${entry.track.title}`}
+                        aria-label={t('common.selectNamed', { name: entry.track.title })}
                         aria-pressed={checked}
                         onClick={() => toggleSelectId(entry.videoId)}
                         className="absolute inset-0 z-2"
@@ -875,14 +889,14 @@ export default function DownloadsPage() {
                         <button
                           type="button"
                           onClick={onTogglePlay}
-                          aria-label={isPlaying ? `Pause ${entry.track.title}` : `Play ${entry.track.title}`}
+                          aria-label={isPlaying ? t('common.pauseNamed', { name: entry.track.title }) : t('common.playNamed', { name: entry.track.title })}
                           className="absolute inset-0 z-1 rounded-[inherit]"
                         />
                         <div className="pointer-events-none absolute inset-0 z-2 rounded-[inherit] bg-lockup-hover opacity-0 transition-opacity duration-100 ease-in group-focus-visible/art:opacity-100 group-hover/art:opacity-100">
                           <button
                             type="button"
                             className="pointer-events-auto absolute bottom-2.5 left-2.5 grid size-[30px] place-items-center rounded-full bg-thin-material text-white group-hover/art:[backdrop-filter:saturate(180%)_blur(16px)] group-focus-visible/art:[backdrop-filter:saturate(180%)_blur(16px)] hover:bg-key-bg"
-                            aria-label={isPlaying ? `Pause ${entry.track.title}` : `Play ${entry.track.title}`}
+                            aria-label={isPlaying ? t('common.pauseNamed', { name: entry.track.title }) : t('common.playNamed', { name: entry.track.title })}
                             onClick={(e) => {
                               e.stopPropagation();
                               onTogglePlay();
@@ -893,7 +907,7 @@ export default function DownloadsPage() {
                         </div>
                         <TrackMenu
                           track={entry.track}
-                          source={DOWNLOADS_SOURCE}
+                          source={downloadsSource}
                           className="absolute top-2 right-2 z-3 grid size-7 place-items-center rounded-full bg-thin-material text-white opacity-0 transition-opacity duration-100 ease-in group-hover/art:opacity-100 group-hover/art:[backdrop-filter:saturate(180%)_blur(16px)] focus-visible:opacity-100 focus-visible:[backdrop-filter:saturate(180%)_blur(16px)] hover:bg-key-bg data-open:opacity-100 data-open:[backdrop-filter:saturate(180%)_blur(16px)]"
                         />
                       </>
@@ -915,7 +929,7 @@ export default function DownloadsPage() {
             })}
           </ul>
         ) : (
-          <div className="mx-(--body-gutter) type-callout text-secondary" role="table" aria-label="Downloaded songs">
+          <div className="mx-(--body-gutter) type-callout text-secondary" role="table" aria-label={t('downloads.table')}>
             <div
               className={`hidden h-8 items-center px-2 type-callout-emphasized text-secondary md:grid ${DOWNLOADS_TABLE_COLS}`}
               aria-hidden="true"
@@ -923,20 +937,20 @@ export default function DownloadsPage() {
               <div className={DOWNLOADS_SONG_CELL}>
                 {selecting && <span className="w-5 shrink-0" />}
                 <span className="w-10 shrink-0" />
-                <span>Song</span>
+                <span>{t('common.song')}</span>
               </div>
               <div className={DOWNLOADS_META_CELL}>
-                <span>Artist</span>
+                <span>{t('common.artist')}</span>
               </div>
               <div className={DOWNLOADS_META_CELL}>
-                <span>Album</span>
+                <span>{t('common.album')}</span>
               </div>
               <div className={DOWNLOADS_TIME_CELL}>
-                <span className="w-10 text-right">Time</span>
+                <span className="w-10 text-right">{t('common.time')}</span>
               </div>
             </div>
             {filteredEntries.map((entry, idx) => {
-              const isCurrent = isTrackRowCurrent(nowPlaying, activeSource, entry.track, { source: DOWNLOADS_SOURCE });
+              const isCurrent = isTrackRowCurrent(nowPlaying, activeSource, entry.track, { source: downloadsSource });
               const isPlaying = isCurrent && playerPlaying;
               const checked = selectedIds.has(entry.videoId);
               return (
@@ -948,7 +962,7 @@ export default function DownloadsPage() {
                     if (selecting) toggleSelectId(entry.videoId);
                   }}
                   onDoubleClick={() => {
-                    if (!selecting) (isCurrent ? togglePlay() : playList(filteredTracks, idx, DOWNLOADS_CONTEXT));
+                    if (!selecting) (isCurrent ? togglePlay() : playList(filteredTracks, idx, downloadsContext));
                   }}
                   className={`group/row relative grid h-[56px] items-center rounded-row px-2 transition-colors hover:bg-tracklist-hover data-current:bg-[color-mix(in_srgb,var(--systemPrimary)_12%,transparent)] ${DOWNLOADS_TABLE_COLS} before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:border-t-[0.5px] before:border-t-divider first:before:border-t-transparent`}
                 >
@@ -956,7 +970,7 @@ export default function DownloadsPage() {
                     {selecting ? (
                       <button
                         type="button"
-                        aria-label={`Select ${entry.track.title}`}
+                        aria-label={t('common.selectNamed', { name: entry.track.title })}
                         aria-pressed={checked}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -983,9 +997,9 @@ export default function DownloadsPage() {
                           onClick={(e) => {
                             e.stopPropagation();
                             if (isCurrent) togglePlay();
-                            else playList(filteredTracks, idx, DOWNLOADS_CONTEXT);
+                            else playList(filteredTracks, idx, downloadsContext);
                           }}
-                          aria-label={isPlaying ? `Pause ${entry.track.title}` : `Play ${entry.track.title}`}
+                          aria-label={isPlaying ? t('common.pauseNamed', { name: entry.track.title }) : t('common.playNamed', { name: entry.track.title })}
                           className="absolute inset-0 grid place-items-center rounded-artwork-sm bg-lockup-hover text-white opacity-0 transition-opacity duration-100 group-hover/row:opacity-100 focus-visible:opacity-100"
                         >
                           {isPlaying ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
@@ -1035,10 +1049,10 @@ export default function DownloadsPage() {
                   <div className={DOWNLOADS_TIME_CELL}>
                     {entry.animatedArtExt && (
                       <span
-                        title="Animated song art saved"
+                        title={t('downloads.animatedSaved')}
                         className="rounded-[5px] bg-quinary px-1.5 py-[1px] type-caption-2 text-secondary ring-1 ring-white/10 max-lg:hidden"
                       >
-                        Motion
+                        {t('downloads.motion')}
                       </span>
                     )}
                     {entry.sizeBytes > 0 && (
@@ -1054,7 +1068,7 @@ export default function DownloadsPage() {
                     {!selecting && (
                       <TrackMenu
                         track={entry.track}
-                        source={DOWNLOADS_SOURCE}
+                        source={downloadsSource}
                         className={
                           (entry.track.durationSec ?? 0) > 0
                             ? 'absolute end-1 hidden size-7 place-items-center rounded-full text-primary group-focus-within/row:grid group-hover/row:grid hover:bg-quinary data-open:grid'
@@ -1078,7 +1092,7 @@ export default function DownloadsPage() {
         >
           {albumGroups.map((group) => {
             const isGroupCurrent = group.tracks.some((t) =>
-              isTrackRowCurrent(nowPlaying, activeSource, t, { source: DOWNLOADS_SOURCE }),
+              isTrackRowCurrent(nowPlaying, activeSource, t, { source: downloadsSource }),
             );
             const isGroupPlaying = isGroupCurrent && playerPlaying;
             return view === 'list' ? (
@@ -1106,16 +1120,16 @@ export default function DownloadsPage() {
                     )}
                   </div>
                   <div className="truncate type-callout text-secondary">
-                    {group.artistLine} · {group.tracks.length} {group.tracks.length === 1 ? 'song' : 'songs'}
+                    {group.artistLine} · {songCountLabel(group.tracks.length)}
                     {group.totalBytes > 0 ? ` · ${formatFileSize(group.totalBytes)}` : ''}
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => (isGroupCurrent ? togglePlay() : playList(group.tracks, 0, DOWNLOADS_CONTEXT))}
+                  onClick={() => (isGroupCurrent ? togglePlay() : playList(group.tracks, 0, downloadsContext))}
                   className="grid size-8 place-items-center rounded-full bg-quaternary text-primary hover:brightness-125"
-                  aria-label={isGroupPlaying ? `Pause ${group.title}` : `Play ${group.title}`}
-                  title={isGroupPlaying ? 'Pause' : 'Play downloaded songs'}
+                  aria-label={isGroupPlaying ? t('common.pauseNamed', { name: group.title }) : t('common.playNamed', { name: group.title })}
+                  title={isGroupPlaying ? t('common.pause') : t('downloads.playDownloaded')}
                 >
                   {isGroupPlaying ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
                 </button>
@@ -1123,8 +1137,8 @@ export default function DownloadsPage() {
                   type="button"
                   onClick={() => void removeAlbumDownloads(group.title, group.tracks)}
                   className="grid size-8 place-items-center rounded-full bg-quinary text-secondary hover:bg-red/20 hover:text-red"
-                  aria-label={`Remove ${group.title} downloads`}
-                  title="Remove downloaded songs"
+                  aria-label={t('downloads.removeGroup', { name: group.title })}
+                  title={t('downloads.removeDownloaded')}
                 >
                   <Trash2 size={14} />
                 </button>
@@ -1142,8 +1156,8 @@ export default function DownloadsPage() {
                   <div className="pointer-events-none absolute inset-0 z-2 rounded-[inherit] bg-lockup-hover opacity-0 transition-opacity duration-100 ease-in group-focus-visible/art:opacity-100 group-hover/art:opacity-100">
                     <button
                       type="button"
-                      onClick={() => (isGroupCurrent ? togglePlay() : playList(group.tracks, 0, DOWNLOADS_CONTEXT))}
-                      aria-label={isGroupPlaying ? `Pause ${group.title}` : `Play ${group.title}`}
+                      onClick={() => (isGroupCurrent ? togglePlay() : playList(group.tracks, 0, downloadsContext))}
+                      aria-label={isGroupPlaying ? t('common.pauseNamed', { name: group.title }) : t('common.playNamed', { name: group.title })}
                       className="pointer-events-auto absolute bottom-2.5 left-2.5 grid size-[30px] place-items-center rounded-full bg-thin-material text-white group-hover/art:[backdrop-filter:saturate(180%)_blur(16px)] hover:bg-key-bg"
                     >
                       {isGroupPlaying ? <PauseIcon size={15} /> : <PlayIcon size={15} />}
@@ -1152,8 +1166,8 @@ export default function DownloadsPage() {
                   <button
                     type="button"
                     onClick={() => void removeAlbumDownloads(group.title, group.tracks)}
-                    aria-label={`Remove ${group.title} downloads`}
-                    title="Remove downloaded songs"
+                    aria-label={t('downloads.removeGroup', { name: group.title })}
+                    title={t('downloads.removeDownloaded')}
                     className="absolute top-2 right-2 z-3 grid size-7 place-items-center rounded-full bg-thin-material text-white opacity-0 transition-opacity duration-100 ease-in group-hover/art:opacity-100 group-hover/art:[backdrop-filter:saturate(180%)_blur(16px)] hover:bg-red/85"
                   >
                     <Trash2 size={13} />
@@ -1169,7 +1183,7 @@ export default function DownloadsPage() {
                   )}
                 </div>
                 <div className="truncate type-caption-1 text-secondary">
-                  {group.tracks.length} {group.tracks.length === 1 ? 'song' : 'songs'}
+                  {songCountLabel(group.tracks.length)}
                   {group.totalBytes > 0 ? ` · ${formatFileSize(group.totalBytes)}` : ''}
                 </div>
               </li>
@@ -1186,7 +1200,7 @@ export default function DownloadsPage() {
         >
           {artistGroups.map((group) => {
             const isArtistCurrent = group.tracks.some((t) =>
-              isTrackRowCurrent(nowPlaying, activeSource, t, { source: DOWNLOADS_SOURCE }),
+              isTrackRowCurrent(nowPlaying, activeSource, t, { source: downloadsSource }),
             );
             const isArtistPlaying = isArtistCurrent && playerPlaying;
             return view === 'list' ? (
@@ -1214,16 +1228,16 @@ export default function DownloadsPage() {
                     )}
                   </div>
                   <div className="truncate type-callout text-secondary">
-                    {group.tracks.length} {group.tracks.length === 1 ? 'song' : 'songs'}
+                    {songCountLabel(group.tracks.length)}
                     {group.totalBytes > 0 ? ` · ${formatFileSize(group.totalBytes)}` : ''}
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => (isArtistCurrent ? togglePlay() : playList(group.tracks, 0, DOWNLOADS_CONTEXT))}
+                  onClick={() => (isArtistCurrent ? togglePlay() : playList(group.tracks, 0, downloadsContext))}
                   className="grid size-8 place-items-center rounded-full bg-quaternary text-primary hover:brightness-125"
-                  aria-label={isArtistPlaying ? `Pause songs by ${group.name}` : `Play songs by ${group.name}`}
-                  title={isArtistPlaying ? 'Pause' : 'Play downloaded songs'}
+                  aria-label={isArtistPlaying ? t('downloads.pauseSongsBy', { name: group.name }) : t('downloads.playSongsBy', { name: group.name })}
+                  title={isArtistPlaying ? t('common.pause') : t('downloads.playDownloaded')}
                 >
                   {isArtistPlaying ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
                 </button>
@@ -1241,8 +1255,8 @@ export default function DownloadsPage() {
                   <div className="pointer-events-none absolute inset-0 z-2 grid place-items-center rounded-full bg-lockup-hover opacity-0 transition-opacity duration-100 ease-in group-focus-visible/art:opacity-100 group-hover/art:opacity-100">
                     <button
                       type="button"
-                      onClick={() => (isArtistCurrent ? togglePlay() : playList(group.tracks, 0, DOWNLOADS_CONTEXT))}
-                      aria-label={isArtistPlaying ? `Pause songs by ${group.name}` : `Play songs by ${group.name}`}
+                      onClick={() => (isArtistCurrent ? togglePlay() : playList(group.tracks, 0, downloadsContext))}
+                      aria-label={isArtistPlaying ? t('downloads.pauseSongsBy', { name: group.name }) : t('downloads.playSongsBy', { name: group.name })}
                       className="pointer-events-auto grid size-10 place-items-center rounded-full bg-thin-material text-white group-hover/art:[backdrop-filter:saturate(180%)_blur(16px)] hover:bg-key-bg"
                     >
                       {isArtistPlaying ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
@@ -1259,7 +1273,7 @@ export default function DownloadsPage() {
                   )}
                 </div>
                 <div className="type-caption-1 text-secondary">
-                  {group.tracks.length} {group.tracks.length === 1 ? 'song' : 'songs'}
+                  {songCountLabel(group.tracks.length)}
                 </div>
               </li>
             );
@@ -1269,14 +1283,14 @@ export default function DownloadsPage() {
 
       {allEntries.length > 0 && (
         <footer className={detailFooter}>
-          <p>Stored locally in Music/Plavia</p>
+          <p>{t('downloads.storedLocally')}</p>
         </footer>
       )}
 
       {/* Sort & Overflow Menus */}
       {sortAnchor && (
-        <Menu anchor={sortAnchor} placement="below-end" onClose={() => setSortAnchor(null)} label="Sort downloads" panelClassName="w-[228px]">
-          <MenuHeader>Sort</MenuHeader>
+        <Menu anchor={sortAnchor} placement="below-end" onClose={() => setSortAnchor(null)} label={t('downloads.sortDownloads')} panelClassName="w-[228px]">
+          <MenuHeader>{t('common.sort')}</MenuHeader>
           {SORT_OPTIONS.map((opt) => (
             <MenuItem
               key={opt.value}
@@ -1286,14 +1300,14 @@ export default function DownloadsPage() {
                 setSortAnchor(null);
               }}
             >
-              {opt.label}
+              {t(opt.label)}
             </MenuItem>
           ))}
         </Menu>
       )}
 
       {moreAnchor && (
-        <Menu anchor={moreAnchor} placement="below-end" onClose={() => setMoreAnchor(null)} label="Download actions" panelClassName="w-[240px]">
+        <Menu anchor={moreAnchor} placement="below-end" onClose={() => setMoreAnchor(null)} label={t('downloads.downloadActions')} panelClassName="w-[240px]">
           <MenuItem
             icon={<CheckSquare size={17} />}
             disabled={filteredEntries.length === 0}
@@ -1303,7 +1317,7 @@ export default function DownloadsPage() {
               else setSelecting(true);
             }}
           >
-            {selecting ? 'Exit selection' : 'Select songs'}
+            {selecting ? t('downloads.exitSelection') : t('downloads.selectSongs')}
           </MenuItem>
           {desktop?.downloads?.list && (
             <MenuItem
@@ -1313,7 +1327,7 @@ export default function DownloadsPage() {
                 void refreshDisk();
               }}
             >
-              Scan folder
+              {t('downloads.scanFolderMenu')}
             </MenuItem>
           )}
           {desktop?.downloads?.reveal && (
@@ -1324,7 +1338,7 @@ export default function DownloadsPage() {
                 void desktop!.downloads!.reveal(null);
               }}
             >
-              Open Songs Folder
+              {t('downloads.openSongsFolder')}
             </MenuItem>
           )}
           <MenuItem
@@ -1334,7 +1348,7 @@ export default function DownloadsPage() {
               navigate('/settings/downloads');
             }}
           >
-            Download Settings
+            {t('downloads.downloadSettings')}
           </MenuItem>
           {allEntries.length > 0 && (
             <>
@@ -1346,7 +1360,7 @@ export default function DownloadsPage() {
                   setConfirmClearAll(true);
                 }}
               >
-                <span className="text-red">Remove All Downloads</span>
+                <span className="text-red">{t('downloads.removeAll')}</span>
               </MenuItem>
             </>
           )}
@@ -1355,18 +1369,18 @@ export default function DownloadsPage() {
 
       {confirmClearAll && (
         <ConfirmDialog
-          title="Remove all downloaded songs?"
-          confirmLabel="Remove All"
+          title={t('downloads.removeAllConfirm')}
+          confirmLabel={t('downloads.removeAllLabel')}
           onCancel={() => setConfirmClearAll(false)}
           onConfirm={() => {
             setConfirmClearAll(false);
             void removeDownloadsByIds(
               allEntries.map((e) => e.videoId),
-              'Removed all downloads',
+              t('downloads.removedAll'),
             );
           }}
         >
-          This deletes {allEntries.length} saved audio file{allEntries.length === 1 ? '' : 's'} along with downloaded lyrics and animated art sidecars from Music/Plavia.
+          {t(allEntries.length === 1 ? 'downloads.removeAllDetail' : 'downloads.removeAllDetailPlural', { count: allEntries.length })}
         </ConfirmDialog>
       )}
     </div>

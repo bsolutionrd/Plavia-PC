@@ -3,6 +3,7 @@ import { MenuHeader, MenuItem, MenuSeparator } from '@/components/Menu';
 import { ArtistIcon } from '@/components/icons/MenuIcons';
 import { useCachedArtist } from '@/data/music/queries';
 import type { ArtistRef } from '@/data/music/types';
+import { useT } from '@/i18n';
 import { Artwork } from './Artwork';
 
 /**
@@ -37,13 +38,14 @@ export function ArtistChoices({
   onBack: () => void;
   onPick: (artist: ArtistRef) => void;
 }) {
+  const t = useT();
   return (
     <>
       <MenuItem icon={<ChevronLeft size={14} />} onSelect={onBack}>
-        Back
+        {t('common.back')}
       </MenuItem>
       <MenuSeparator />
-      <MenuHeader>Open artist</MenuHeader>
+      <MenuHeader>{t('menu.openArtist')}</MenuHeader>
       {artists.map((artist, index) => (
         <MenuItem
           key={`${artist.id ?? artist.name}-${index}`}

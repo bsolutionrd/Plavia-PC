@@ -23,6 +23,7 @@ import { isWordSynced } from '@/lyrics/model';
 import { parseTtml } from '@/lyrics/parse';
 import { setKaraokeSingable, useKaraoke } from '@/playback/karaoke/store';
 import { getAudio, getAudioOutputDelaySec, getPlayhead, isRemote, usePlayer } from '@/state/player';
+import { t, useT } from '@/i18n';
 import { KaraokeControl, KaraokeNote } from './KaraokeControl';
 import { LyricsSettings } from './LyricsSettings';
 
@@ -235,6 +236,7 @@ function LyricsView({
   const [romanization, setRomanization] = useState(false);
   const [translation, setTranslation] = useState(false);
   const isDarkTheme = useIsDarkTheme();
+  const t = useT();
   // Keep light dark-text styling on the light frosted glass panel (`!isDarkTheme`) unless Canvas/fullscreen provides dark backing.
   const isLightPanel = !full && !hasCanvas && !darkSurface && !isDarkTheme;
 
@@ -504,8 +506,8 @@ function LyricsView({
           className={`grid size-9 place-items-center rounded-pill transition-[background-color,color,scale] active:scale-95 ${
             romanization ? 'bg-quinary text-primary' : 'text-secondary hover:bg-quinary hover:text-primary'
           }`}
-          title="Pronounce"
-          aria-label="Pronounce"
+          title={t('lyrics.pronounce')}
+          aria-label={t('lyrics.pronounce')}
           aria-pressed={romanization}
           onClick={toggleRomanization}
         >
@@ -516,8 +518,8 @@ function LyricsView({
           className={`grid size-9 place-items-center rounded-pill transition-[background-color,color,scale] active:scale-95 ${
             translation ? 'bg-quinary text-primary' : 'text-secondary hover:bg-quinary hover:text-primary'
           }`}
-          title="Translate"
-          aria-label="Translate"
+          title={t('lyrics.translate')}
+          aria-label={t('lyrics.translate')}
           aria-pressed={translation}
           onClick={toggleTranslation}
         >
@@ -538,6 +540,11 @@ const NO_STATES: Partial<Record<LyricsSourceId, SourceState>> = {};
 
 /** The desktop window controls take the top 44px on Windows and Linux; keep the picker clear of them. */
 const PANEL_TOP = desktop?.windowControls && desktop.platform !== 'darwin' ? 'top-11' : 'top-0';
+
+function sourceLabel(id: string): string {
+  if (id === 'youtube-captions') return t('lyrics.youtubeCaptions');
+  return sourceById(id)?.label ?? t('lyrics.thisProvider');
+}
 
 /** The provider picker: which provider these lyrics are from, and the others' answers for this track. */
 function ProviderPicker({
@@ -561,7 +568,8 @@ function ProviderPicker({
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [settings, setSettings] = useState(false);
   const close = useCallback(() => setAnchor(null), []);
-  const label = current === 'local' ? 'Local Storage' : current ? sourceById(current)?.label : 'Lyrics';
+  const t = useT();
+  const label = current === 'local' ? t('lyrics.localStorage') : current ? sourceLabel(current) : t('common.lyrics');
 
   return (
     // Shown on hover: in full screen it sits quietly above the lines; in the
@@ -591,18 +599,18 @@ function ProviderPicker({
         <KaraokeControl singable={singable} />
         <button
           className="grid size-7 place-items-center rounded-pill text-secondary transition-colors hover:bg-quinary hover:text-primary"
-          aria-label="Lyric settings"
+          aria-label={t('lyrics.settings')}
           onClick={() => setSettings(true)}
         >
           <Settings2 size={16} />
         </button>
         {anchor && (
-          <Menu anchor={anchor} placement="below-start" onClose={close} label="Lyrics provider">
+          <Menu anchor={anchor} placement="below-start" onClose={close} label={t('lyrics.provider')}>
             <MenuItem checked={!picked} onSelect={() => (close(), pick(videoId, null))}>
-              Best available
+              {t('lyrics.bestAvailable')}
             </MenuItem>
             <MenuSeparator />
-            <MenuHeader>Providers</MenuHeader>
+            <MenuHeader>{t('lyrics.providers')}</MenuHeader>
             {enabledSources().map((id) => {
               const state = states[id];
               return (
@@ -620,12 +628,12 @@ function ProviderPicker({
                   }
                   onSelect={() => (close(), pick(videoId, id))}
                 >
-                  {sourceById(id)?.label}
+                  {sourceLabel(id)}
                 </MenuItem>
               );
             })}
             <MenuSeparator />
-            <MenuItem onSelect={() => (close(), setSettings(true))}>Lyric Settings…</MenuItem>
+            <MenuItem onSelect={() => (close(), setSettings(true))}>{t('lyrics.settingsEllipsis')}</MenuItem>
           </Menu>
         )}
         {settings && <LyricsSettings onClose={() => setSettings(false)} />}
@@ -635,19 +643,19 @@ function ProviderPicker({
 }
 
 function PermissionNotice({ origins }: { origins: string[] }) {
+  const t = useT();
   const names = origins.map((o) => new URL(o).host.replace(/^www\./, ''));
+  const listed =
+    names.slice(0, 2).join(', ') + (names.length > 2 ? t('lyrics.andMore', { count: names.length - 2 }) : '');
   return (
     <div className="mx-4 my-1.5 flex items-center gap-2.5 rounded-[10px] bg-quinary px-2.5 py-2 type-callout text-secondary">
-      <span>
-        {names.slice(0, 2).join(', ')}
-        {names.length > 2 ? ` and ${names.length - 2} more` : ''} need the extension’s permission.
-      </span>
+      <span>{t('lyrics.needPermission', { names: listed })}</span>
       <button
         className="flex-none type-callout-emphasized text-key"
         // The notice stays until the extension confirms the grant (checked when this tab comes back).
         onClick={() => void getBridge()?.call('lyrics.requestPermissions', { origins })}
       >
-        Allow
+        {t('common.allow')}
       </button>
     </div>
   );
@@ -721,6 +729,7 @@ export function LyricsPanel({
   /** Forces dark-glass styling inside the full-screen video overlay regardless of app light mode. */
   darkSurface?: boolean;
 }) {
+  const t = useT();
   const lyrics = useLyrics();
   const hasTrack = usePlayer((s) => s.nowPlaying !== null);
   const videoId = usePlayer((s) => s.nowPlaying?.videoId ?? '');
@@ -734,8 +743,8 @@ export function LyricsPanel({
   const [mountReady, setMountReady] = useState(deferMs === 0);
   useEffect(() => {
     if (mountReady) return;
-    const t = setTimeout(() => setMountReady(true), deferMs);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setMountReady(true), deferMs);
+    return () => clearTimeout(timer);
   }, [mountReady, deferMs]);
   const [committed, setCommitted] = useState<CommittedLyrics | null>(() =>
     hasTrack && videoId && status !== 'loading' ? { videoId, result: lyrics.data, picked } : null,
@@ -812,8 +821,8 @@ export function LyricsPanel({
       )}
       {!hasTrack ? (
         <div className={empty}>
-          <p className={emptyTitle}>No lyrics available</p>
-          <p>Play a song to see its lyrics here.</p>
+          <p className={emptyTitle}>{t('lyrics.noneAvailable')}</p>
+          <p>{t('lyrics.playToSee')}</p>
         </div>
       ) : waitingForTrackOrLyrics ? (
         <div className={empty}>
@@ -835,13 +844,15 @@ export function LyricsPanel({
         )
       ) : displayPicked ? (
         <div className={empty}>
-          <p className={emptyTitle}>Not on {sourceById(displayPicked)?.label ?? 'this provider'}</p>
-          <p>This provider hasn’t got this song. Pick another, or Best available, in the list above.</p>
+          <p className={emptyTitle}>
+            {t('lyrics.notOnProvider', { name: sourceLabel(displayPicked) })}
+          </p>
+          <p>{t('lyrics.pickAnother')}</p>
         </div>
       ) : (
         <div className={empty}>
-          <p className={emptyTitle}>No lyrics available</p>
-          <p>None of the lyric providers has this song. Try another in the list above.</p>
+          <p className={emptyTitle}>{t('lyrics.noneAvailable')}</p>
+          <p>{t('lyrics.noneFromProviders')}</p>
         </div>
       )}
     </div>

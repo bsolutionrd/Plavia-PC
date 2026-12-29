@@ -14,6 +14,7 @@ import {
 import { join } from 'node:path';
 import { FileStorage } from './storage';
 import { configSet } from './configStore';
+import { dt, trayLabels } from './i18n';
 
 /**
  * Closing the window can keep Plavia running in the system tray (the menu
@@ -265,31 +266,31 @@ export function buildTrayMenuTemplate(
   }
 
   items.push(
-    { label: state.playing ? 'Pause' : 'Play', enabled: state.hasTrack, click: () => callbacks.onAction('togglePlay') },
-    { label: 'Previous', enabled: state.hasTrack, click: () => callbacks.onAction('previous') },
-    { label: 'Next', enabled: state.hasNext, click: () => callbacks.onAction('next') },
+    { label: state.playing ? dt('pause') : dt('play'), enabled: state.hasTrack, click: () => callbacks.onAction('togglePlay') },
+    { label: dt('previous'), enabled: state.hasTrack, click: () => callbacks.onAction('previous') },
+    { label: dt('next'), enabled: state.hasNext, click: () => callbacks.onAction('next') },
     { type: 'separator' },
-    { label: 'Shuffle', type: 'checkbox', checked: state.shuffle, click: () => callbacks.onAction('toggleShuffle') },
+    { label: dt('shuffle'), type: 'checkbox', checked: state.shuffle, click: () => callbacks.onAction('toggleShuffle') },
     {
-      label: 'Repeat',
+      label: dt('repeat'),
       submenu: [
-        { label: 'Off', type: 'radio', checked: state.repeat === 'off', click: () => callbacks.onAction('repeatOff') },
-        { label: 'Repeat All', type: 'radio', checked: state.repeat === 'all', click: () => callbacks.onAction('repeatAll') },
-        { label: 'Repeat One', type: 'radio', checked: state.repeat === 'one', click: () => callbacks.onAction('repeatOne') },
+        { label: dt('repeatOff'), type: 'radio', checked: state.repeat === 'off', click: () => callbacks.onAction('repeatOff') },
+        { label: dt('repeatAll'), type: 'radio', checked: state.repeat === 'all', click: () => callbacks.onAction('repeatAll') },
+        { label: dt('repeatOne'), type: 'radio', checked: state.repeat === 'one', click: () => callbacks.onAction('repeatOne') },
       ],
     },
-    { label: state.muted ? 'Unmute' : 'Mute', type: 'checkbox', checked: state.muted, click: () => callbacks.onAction('toggleMute') },
+    { label: state.muted ? dt('unmute') : dt('mute'), type: 'checkbox', checked: state.muted, click: () => callbacks.onAction('toggleMute') },
     { type: 'separator' },
-    { label: 'Open Plavia', click: callbacks.onShow },
+    { label: dt('openPlavia'), click: callbacks.onShow },
   );
 
   if (callbacks.windowVisible) {
-    items.push({ label: 'Minimize to Tray', click: callbacks.onHide });
+    items.push({ label: dt('minimizeToTray'), click: callbacks.onHide });
   }
 
   items.push(
     { type: 'separator' },
-    { label: 'Quit Plavia', click: callbacks.onQuit },
+    { label: dt('quitPlavia'), click: callbacks.onQuit },
   );
 
   return items;
@@ -305,7 +306,13 @@ function popupPayload() {
   return {
     ...playbackState,
     windowVisible: isWindowVisible(trayWindowGetter?.() ?? null),
+    labels: trayLabels(),
   };
+}
+
+/** Rebuild the tray popup copy after the page switches language. */
+export function refreshTrayLanguage(): void {
+  refreshTrayMenu();
 }
 
 function pushPopupState(): void {
@@ -599,8 +606,8 @@ export function closeToTray(window: BrowserWindow, event: Electron.Event): void 
     if (seen || process.platform !== 'win32' || !tray) return;
     tray.displayBalloon({
       iconType: 'info',
-      title: 'Plavia is still running',
-      content: 'Music keeps playing. Click the tray icon to bring Plavia back, or right-click it to quit.',
+      title: dt('stillRunning'),
+      content: dt('stillRunningDetail'),
     });
     await settingsStore().set({ trayHintShown: true });
   })();

@@ -8,6 +8,7 @@ import { config } from '@/config';
 import { useExtension, type ExtensionStatus } from '@/extension/useExtension';
 import { downloadUrl, useExtensionUpdate, usePublishedExtension, type PublishedExtension } from '@/extension/useExtensionUpdate';
 import { useYtAuth, type YtAuthStatus } from '@/extension/useYtAuth';
+import { t, useT } from '@/i18n';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { DiscordIntegration, SpotifyIntegration } from './IntegrationSettings';
 import { settingsUi } from './settingsStyles';
@@ -34,38 +35,38 @@ function downloadsFor(published: PublishedExtension | null): Download[] {
   return [
     {
       browser: 'chrome',
-      title: 'Download for Chrome',
-      detail: 'Chrome, Edge, Brave and other Chromium browsers',
+      title: t('extension.downloadChrome'),
+      detail: t('extension.chromeDetail'),
       href: published ? downloadUrl(published.files.chrome) : config.extensionChromeUrl,
       Icon: FaChrome,
       steps: [
-        `Extract the zip somewhere you’ll keep it. It holds one folder, ${folder('chrome')}.`,
-        'Open chrome://extensions and turn on Developer mode.',
-        'Choose Load unpacked and select that folder.',
-        'Come back to this page: the status above turns to Installed.',
+        t('extension.chromeStep1', { folder: folder('chrome') }),
+        t('extension.chromeStep2'),
+        t('extension.chromeStep3'),
+        t('extension.chromeStep4'),
       ],
       updateSteps: [
-        `Extract the new zip. It holds ${folder('chrome')}.`,
-        'In chrome://extensions, choose Load unpacked and select that folder. It has the same ID, so it takes the old one’s place and keeps your settings.',
-        'Delete the old folder, then come back to this page: the version above updates on its own.',
+        t('extension.chromeUpdate1', { folder: folder('chrome') }),
+        t('extension.chromeUpdate2'),
+        t('extension.chromeUpdate3'),
       ],
     },
     {
       browser: 'firefox',
-      title: 'Download for Firefox',
-      detail: 'Firefox 128 or newer',
+      title: t('extension.downloadFirefox'),
+      detail: t('extension.firefoxDetail'),
       href: published ? downloadUrl(published.files.firefox) : config.extensionFirefoxUrl,
       Icon: FaFirefoxBrowser,
       steps: [
-        `Extract the zip. It holds one folder, ${folder('firefox')}.`,
-        'Open about:debugging#/runtime/this-firefox and choose Load Temporary Add-on.',
-        'Select manifest.json inside that folder.',
-        'Firefox removes temporary add-ons when it quits; a signed version is coming.',
+        t('extension.firefoxStep1', { folder: folder('firefox') }),
+        t('extension.firefoxStep2'),
+        t('extension.firefoxStep3'),
+        t('extension.firefoxStep4'),
       ],
       updateSteps: [
-        `Extract the new zip. It holds ${folder('firefox')}.`,
-        'In about:debugging, choose Load Temporary Add-on and select manifest.json in the new folder.',
-        'Come back to this page: the version above updates on its own.',
+        t('extension.firefoxUpdate1', { folder: folder('firefox') }),
+        t('extension.firefoxUpdate2'),
+        t('extension.firefoxUpdate3'),
       ],
     },
   ];
@@ -80,33 +81,34 @@ interface Integration {
   color: string;
   capability: Capability;
   /** What the row says when the extension serves this integration. */
-  ready: string;
+  ready: () => string;
 }
 
 const INTEGRATIONS: Integration[] = [
-  { name: 'YouTube Music', Icon: SiYoutubemusic, color: '#ff0033', capability: 'yt', ready: 'Playback ready · not signed in' },
-  { name: 'Spotify', Icon: SiSpotify, color: '#1ed760', capability: 'spotify', ready: 'Not connected' },
-  { name: 'Discord', Icon: SiDiscord, color: '#5865f2', capability: 'discord', ready: 'Off' },
+  { name: 'YouTube Music', Icon: SiYoutubemusic, color: '#ff0033', capability: 'yt', ready: () => t('extension.playbackReady') },
+  { name: 'Spotify', Icon: SiSpotify, color: '#1ed760', capability: 'spotify', ready: () => t('common.notConnected') },
+  { name: 'Discord', Icon: SiDiscord, color: '#5865f2', capability: 'discord', ready: () => t('common.off') },
 ];
 
 /** YouTube Music's row: who requests act as, once the extension reports it. */
 function youtubeStatus(auth: YtAuthStatus): string | null {
   if (auth.state !== 'ready') return null;
   const { browserSignedIn, connected, active } = auth.auth;
-  if (!browserSignedIn) return 'Playback ready · not signed in';
-  if (!connected) return 'Disconnected';
-  return active ? `Signed in as ${active.name}` : 'Signed in · no account could be read';
+  if (!browserSignedIn) return t('extension.playbackReady');
+  if (!connected) return t('common.disconnected');
+  return active ? t('account.signedInAs', { name: active.name }) : t('extension.signedInUnread');
 }
 
 /** One integration's state, honest about what this extension version can do. */
 function integrationStatus(status: ExtensionStatus, integration: Integration, auth: YtAuthStatus): string {
-  if (status.state === 'checking') return 'Checking…';
-  if (status.state === 'missing') return 'Needs the extension';
-  if (!status.extension.info.capabilities.includes(integration.capability)) return 'Not available in this version yet';
-  return (integration.capability === 'yt' && youtubeStatus(auth)) || integration.ready;
+  if (status.state === 'checking') return t('common.checking');
+  if (status.state === 'missing') return t('common.needsExtension');
+  if (!status.extension.info.capabilities.includes(integration.capability)) return t('common.notAvailable');
+  return (integration.capability === 'yt' && youtubeStatus(auth)) || integration.ready();
 }
 
 export default function ExtensionPage() {
+  const translate = useT();
   const status = useExtension();
   const update = useExtensionUpdate();
   const DOWNLOADS = downloadsFor(usePublishedExtension());
@@ -118,39 +120,42 @@ export default function ExtensionPage() {
     status.state === 'present' ? (status.extension.info.browser === 'firefox' ? 'firefox' : 'chrome') : null;
   const forUpdate = DOWNLOADS.find((d) => d.browser === (installedBrowser ?? currentBrowser))!;
   const steps = DOWNLOADS.find((d) => d.browser === chosen)?.steps;
+  const settingsBlurb = translate('extension.settingsBlurb');
+  const settingsLabel = translate('settings.title');
+  const settingsAt = settingsBlurb.lastIndexOf(settingsLabel);
 
   return (
     <div className={settingsUi.centered}>
-      <PageHeader title="Plavia Extension" back fallback="/settings" />
+      <PageHeader title={translate('extension.title')} back fallback="/settings" />
       <div className={settingsUi.body}>
         <section className={settingsUi.group} aria-live="polite">
           <div className={settingsUi.row}>
-            <span>Status</span>
+            <span>{translate('common.status')}</span>
             <span className={settingsUi.value}>
-              {status.state === 'checking' && 'Checking…'}
-              {status.state === 'missing' && 'Not installed'}
+              {status.state === 'checking' && translate('common.checking')}
+              {status.state === 'missing' && translate('extension.notInstalled')}
               {status.state === 'present' && (
                 <>
                   <span className={settingsUi.dot} aria-hidden="true" />
-                  Installed · v{status.extension.info.version}
+                  {translate('extension.installedVersion', { version: status.extension.info.version })}
                 </>
               )}
             </span>
           </div>
           {update.state !== 'unknown' && (
             <div className={settingsUi.row}>
-              <span>Latest</span>
+              <span>{translate('extension.latest')}</span>
               <span className={settingsUi.value}>
                 v{update.latest.version}
-                {update.state === 'current' && ' · Up to date'}
+                {update.state === 'current' && translate('extension.upToDate')}
               </span>
             </div>
           )}
           {status.state === 'present' && (
             <div className={settingsUi.row}>
-              <span>Connection</span>
+              <span>{translate('extension.connection')}</span>
               <span className={settingsUi.value}>
-                {status.extension.bridge.transport === 'external' ? 'Direct' : 'Page relay'} ·{' '}
+                {status.extension.bridge.transport === 'external' ? translate('extension.direct') : translate('extension.pageRelay')} ·{' '}
                 {status.extension.info.browser === 'firefox' ? 'Firefox' : 'Chromium'}
               </span>
             </div>
@@ -166,10 +171,12 @@ export default function ExtensionPage() {
             >
               <span className={settingsUi.updateDot} aria-hidden="true" />
               <span className={settingsUi.downloadText}>
-                <span className={settingsUi.downloadTitle}>Update to v{update.latest.version}</span>
+                <span className={settingsUi.downloadTitle}>{translate('extension.updateTo', { version: update.latest.version })}</span>
                 <span className={settingsUi.downloadDetail}>
-                  You have v{update.installed}. Download the new {forUpdate.browser === 'firefox' ? 'Firefox' : 'Chrome'}{' '}
-                  build, then reload the extension.
+                  {translate('extension.updateDetail', {
+                    installed: update.installed,
+                    browser: forUpdate.browser === 'firefox' ? 'Firefox' : 'Chrome',
+                  })}
                 </span>
               </span>
               <ChevronRight size={16} strokeWidth={2.4} className={settingsUi.chevron} />
@@ -183,12 +190,9 @@ export default function ExtensionPage() {
             )}
           </>
         )}
-        <p className={settingsUi.footer}>
-          The extension does the networking and sign-in work a web page isn’t allowed to do. Addons and most lyric
-          providers work without it.
-        </p>
+        <p className={settingsUi.footer}>{translate('extension.purpose')}</p>
 
-        <h2 className={settingsUi.sectionHeader}>Get the extension</h2>
+        <h2 className={settingsUi.sectionHeader}>{translate('extension.get')}</h2>
         <section className={settingsUi.group}>
           {downloads.map(({ browser, title, detail, href, Icon }) => (
             <a
@@ -203,7 +207,7 @@ export default function ExtensionPage() {
                 <span className={settingsUi.downloadTitle}>{title}</span>
                 <span className={settingsUi.downloadDetail}>
                   {detail}
-                  {browser === currentBrowser && ' · This browser'}
+                  {browser === currentBrowser && translate('extension.thisBrowser')}
                 </span>
               </span>
               <ChevronRight size={16} strokeWidth={2.4} className={settingsUi.chevron} />
@@ -217,10 +221,10 @@ export default function ExtensionPage() {
             ))}
           </ol>
         ) : (
-          <p className={settingsUi.footer}>Pick your browser to download the extension and see how to install it.</p>
+          <p className={settingsUi.footer}>{translate('extension.pickBrowser')}</p>
         )}
 
-        <h2 className={settingsUi.sectionHeader}>Integrations</h2>
+        <h2 className={settingsUi.sectionHeader}>{translate('extension.integrations')}</h2>
         <section className={settingsUi.group}>
           {INTEGRATIONS.map((integration) => (
             <div key={integration.name} className={settingsUi.integration}>
@@ -239,17 +243,21 @@ export default function ExtensionPage() {
           ))}
         </section>
         {auth.state === 'ready' && auth.auth.problem && (
-          <p className={settingsUi.footer}>YouTube Music: {auth.auth.problem}.</p>
+          <p className={settingsUi.footer}>{translate('extension.ytProblem', { problem: auth.auth.problem })}</p>
         )}
+        <p className={settingsUi.footer}>{translate('extension.cookies')}</p>
         <p className={settingsUi.footer}>
-          Sign-ins stay inside the extension: this page only ever sees results, never your cookies or tokens.
-        </p>
-        <p className={settingsUi.footer}>
-          Spotify Canvas, Discord presence and Listen Together are in{' '}
-          <PrefetchLink to="/settings" className={settingsUi.inlineLink}>
-            Settings
-          </PrefetchLink>
-          .
+          {settingsAt >= 0 ? (
+            <>
+              {settingsBlurb.slice(0, settingsAt)}
+              <PrefetchLink to="/settings" className={settingsUi.inlineLink}>
+                {settingsLabel}
+              </PrefetchLink>
+              {settingsBlurb.slice(settingsAt + settingsLabel.length)}
+            </>
+          ) : (
+            settingsBlurb
+          )}
         </p>
       </div>
     </div>

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { desktop } from '@/desktop';
 import { useCurrentPageTint } from '@/lib/usePageTint';
 import { useUi } from '@/state/ui';
+import { useT } from '@/i18n';
 
 /**
  * Custom window controls for the frameless Electron desktop app.
@@ -15,6 +16,7 @@ import { useUi } from '@/state/ui';
  * renders.
  */
 export function WindowControls() {
+  const t = useT();
   const pageTint = useCurrentPageTint();
   const fullScreen = useUi((s) => s.fullScreen);
   const mac = desktop?.platform === 'darwin';
@@ -54,16 +56,16 @@ export function WindowControls() {
         } as React.CSSProperties
       }
     >
-      <button className={btn} onClick={() => controls.minimize()} aria-label="Minimize">
+      <button className={btn} onClick={() => controls.minimize()} aria-label={t('window.minimize')}>
         <Minus size={16} strokeWidth={1.5} />
       </button>
-      <button className={btn} onClick={() => controls.maximize()} aria-label="Maximize">
+      <button className={btn} onClick={() => controls.maximize()} aria-label={t('window.maximize')}>
         <Square size={13} strokeWidth={1.5} />
       </button>
       <button
         className="inline-grid size-11 place-items-center text-secondary transition-colors duration-150 hover:bg-red hover:text-white"
         onClick={() => controls.close()}
-        aria-label="Close"
+        aria-label={t('window.close')}
       >
         <X size={16} strokeWidth={1.5} />
       </button>

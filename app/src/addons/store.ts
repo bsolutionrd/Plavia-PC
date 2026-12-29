@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { config } from '@/config';
+import { t } from '@/i18n';
 import { getBridge } from '@/extension/bridge';
 import { trackLog } from '@/playback/trackLog';
 import { AddonClient, AddonNotFound, AddonRejected, AddonUnavailable, endpoint, manifestUrl, normalizeBase, redact } from './client';
@@ -245,9 +246,9 @@ export async function identifyAddon(raw: string, existing?: AddonConfig): Promis
   try {
     parsed = new URL(raw.trim());
   } catch {
-    throw new AddonRejected('That is not a web address Plavia can open');
+    throw new AddonRejected(t('addons.badUrl'));
   }
-  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') throw new AddonRejected('Addons are reached over HTTP(S)');
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') throw new AddonRejected(t('addons.httpOnly'));
   const base = normalizeBase(raw);
   const probe = new AddonClient(base);
   const fromManifest = (manifest: AddonManifest): AddonConfig => {
@@ -289,8 +290,8 @@ export async function identifyAddon(raw: string, existing?: AddonConfig): Promis
     // The manifest's failure says more than the probe's.
   }
   if (firstFailure instanceof AddonRejected || firstFailure instanceof AddonUnavailable) throw firstFailure;
-  if (firstFailure instanceof AddonNotFound) throw new AddonRejected(`Nothing at ${manifestUrl(base).replace(/\?.*$/, '')}`);
-  throw new AddonUnavailable('Nothing answered at that address');
+  if (firstFailure instanceof AddonNotFound) throw new AddonRejected(t('addons.nothingAt', { url: manifestUrl(base).replace(/\?.*$/, '') }));
+  throw new AddonUnavailable(t('addons.nothingAnswered'));
 }
 
 /**
@@ -335,11 +336,11 @@ export async function checkHealth(source: AddonConfig): Promise<AddonHealth> {
     if (failure instanceof AddonRejected) recordPolicy(source.id, null);
     try {
       await client.probeSearch();
-      return { kind: 'ok', detail: 'no manifest, search works' };
+      return { kind: 'ok', detail: t('addons.noSearchWorked') };
     } catch {
       // The manifest's failure is the one to show.
     }
-    const reason = failure instanceof Error ? failure.message : 'Couldn’t reach the addon';
+    const reason = failure instanceof Error ? failure.message : t('addons.couldntReachAddon');
     return failure instanceof AddonRejected ? { kind: 'rejected', reason } : { kind: 'unreachable', reason };
   }
 }

@@ -3,6 +3,7 @@ import { trackLog } from '@/playback/trackLog';
 import { AddonNotFound } from './client';
 import { formatOf, isBetter, isLossless, qualityTier, statesNothingLossy, summary, unplayable, type StreamFormat } from './format';
 import type { AddonStream, AddonTrack } from './models';
+import { t } from '@/i18n';
 import { activeAddons, addonById, addonName, clientFor, ensureAddonsLoaded, lengthSlackSec, recordPolicy, useAddons, type AddonConfig } from './store';
 
 /**
@@ -283,7 +284,11 @@ export async function streamForKey(key: string, opts: { fresh?: boolean; forDown
   const parsed = parseTrackKey(key);
   const source = parsed && addonById(parsed.configId);
   if (!parsed || !source) return null;
-  if (opts.forDownload && !(await downloadPermitted(source))) throw new Error(`${addonName(source)} does not allow downloads`);
+  if (opts.forDownload && !(await downloadPermitted(source))) {
+    const denied = new Error(t('addons.noDownloads', { name: addonName(source) }));
+    denied.name = 'AddonDownloadDenied';
+    throw denied;
+  }
   if (opts.fresh) clientFor(source).clearCompletedTrackCalls();
   // A stereo row picked by hand stays stereo: no Atmos hint to swap it for the immersive sibling.
   const row = rows.get(key);
