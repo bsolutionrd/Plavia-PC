@@ -27,6 +27,7 @@ import { SoftwareUpdateHost } from './UpdateDialog';
 import { Toaster } from '@/components/Toaster';
 import { FullScreenPlayer } from './fullScreenLoader';
 import { useRouteMemoryAndScroll } from './navigationMemory';
+import { useT } from '@/i18n';
 
 const mobile = isMobileBrowser();
 
@@ -45,6 +46,7 @@ function FullScreenHost() {
   );
 }
 export function AppShell() {
+  const t = useT();
   const navigate = useNavigate();
   useKeyboardShortcuts();
   useDiscordPresence();
@@ -107,11 +109,11 @@ export function AppShell() {
   if (mobile) {
     banner = (
       <Banner
-        title="Plavia is better in the app."
-        detail="Phone browsers can’t run the Plavia extension. The Android app has everything."
+        title={t('banners.betterInApp')}
+        detail={t('banners.betterInAppDetail')}
         action={
           <a className={bannerButtonClass} href={config.androidAppUrl} target="_blank" rel="noreferrer">
-            Get the App
+            {t('banners.getApp')}
           </a>
         }
       />
@@ -119,11 +121,11 @@ export function AppShell() {
   } else if (extension.state === 'missing' && !bannerDismissed) {
     banner = (
       <Banner
-        title="Play YouTube Music with the Plavia extension."
-        detail="Playback, YouTube Music sign-in, Spotify and Discord need the extension. Addons and lyrics work without it."
+        title={t('banners.playWithExtension')}
+        detail={t('banners.extensionDetail')}
         action={
           <PrefetchLink className={bannerButtonClass} to="/extension">
-            Get the Extension
+            {t('common.getExtension')}
           </PrefetchLink>
         }
         onDismiss={dismissBanner}

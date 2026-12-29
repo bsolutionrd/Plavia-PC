@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { metered, useReducedMotion } from '@/data/spotify/canvas';
 import { desktop } from '@/desktop';
+import { t } from '@/i18n';
 import { lyricsGet, onGranted, urlWith } from '@/lyrics/http';
 import { queryClient } from '@/lib/queryClient';
 import { useDownloads } from '@/playback/downloadedStore';
@@ -85,12 +86,12 @@ const storefront = (() => {
 /** An authenticated catalogue read, through the extension (Apple sends no CORS headers). */
 async function catalog(path: string, params: Record<string, string | number>): Promise<Json | null> {
   const token = await appleWebToken();
-  if (!token) throw new Error('Apple Music is out of reach');
+  if (!token) throw new Error(t('track.appleOutOfReach'));
   const body = await lyricsGet(urlWith(`${AMP}/${storefront}/${path}`, params), {
     route: 'extension',
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (body === null) throw new Error('Apple Music catalogue read failed');
+  if (body === null) throw new Error(t('track.appleCatalogueFailed'));
   return obj(parse(body));
 }
 

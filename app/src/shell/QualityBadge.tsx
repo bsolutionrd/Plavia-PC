@@ -4,6 +4,7 @@ import { getCachedExclusiveCapabilities } from '@/desktop';
 import { usePlayer } from '@/state/player';
 import { useUi } from '@/state/ui';
 import { qualityLabel, qualityOf } from './quality';
+import { useT } from '@/i18n';
 
 /** The phone's lossless wave (ic_lossless.xml, traced from Apple Music's glyph), at its own 15×8 size. */
 const WAVE =
@@ -261,6 +262,7 @@ export function QualityBadge({
   compact?: boolean;
   preserveDuringMix?: boolean;
 }) {
+  const t = useT();
   const stream = usePlayer((s) => s.nowPlaying?.stream ?? null);
   const videoId = usePlayer((s) => s.nowPlaying?.videoId ?? null);
   const mixing = usePlayer((s) => (preserveDuringMix ? false : s.mixing));
@@ -294,7 +296,15 @@ export function QualityBadge({
   // Only the measured Lossless, Hi-Res Lossless and Dolby Atmos tiers get a badge (the phone's
   // LosslessOrStats); Bit-Perfect is the output mode's own state, not a stream tier. An
   // upgrade in flight is still announced: its wave draws itself while the addons are looked at.
-  const label = bitPerfect ? 'Bit-Perfect' : quality === 'upgrading' ? 'Upgrading quality' : qualityLabel(quality);
+  const label = bitPerfect
+    ? 'Bit-Perfect'
+    : quality === 'upgrading'
+      ? t('stats.upgradingQuality')
+      : quality === 'lossless'
+        ? t('stats.lossless')
+        : quality === 'hi-res'
+          ? t('stats.hiResLossless')
+          : qualityLabel(quality);
   if (!label) return null;
   const confirmed = bitPerfect || quality === 'dolby' || quality === 'hi-res' || quality === 'lossless';
   const upgradingWave = !bitPerfect && quality === 'upgrading';
@@ -326,8 +336,11 @@ export function QualityBadge({
   };
 
   const pipelineTitle = bitPerfect
-    ? `Bit-Perfect · ${getCachedExclusiveCapabilities().backendLabel}${exclusive?.deviceName ? ` (${exclusive.deviceName})` : ''} — Audio Pipeline`
-    : `${label} — Audio Pipeline`;
+    ? t('stats.bitPerfectPipeline', {
+        backend: getCachedExclusiveCapabilities().backendLabel,
+        device: exclusive?.deviceName ? ` (${exclusive.deviceName})` : '',
+      })
+    : t('stats.pipelineTitle', { label: label ?? '' });
 
   if (compact) {
     return (

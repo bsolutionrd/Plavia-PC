@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { t } from '@/i18n';
 import { getPlayhead, pauseForSleep, setSleepGain, setStopAfterTrack, usePlayer } from '@/state/player';
 import { trackLog } from '@/playback/trackLog';
 
@@ -142,7 +143,7 @@ export function sleepDuration(minutes: number): string {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   if (!h) return `${m} min`;
-  return m ? `${h} h ${m} min` : h === 1 ? '1 hour' : `${h} hours`;
+  return m ? `${h} h ${m} min` : h === 1 ? t('common.oneHour') : t('common.hours', { count: h });
 }
 
 /** "12:04" left, for the menu's row while a timer runs. */

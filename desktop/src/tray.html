@@ -722,6 +722,46 @@
 
       let lastArt = null;
       let inPlaylistsView = false;
+      let labels = {
+        play: 'Play', pause: 'Pause', previous: 'Previous', next: 'Next',
+        shuffle: 'Shuffle', shuffleOn: 'Shuffle: On', shuffleOff: 'Shuffle: Off',
+        repeat: 'Repeat', repeatTitleOff: 'Repeat: Off', repeatTitleAll: 'Repeat: All', repeatTitleOne: 'Repeat: One',
+        mute: 'Mute', unmute: 'Unmute', muted: 'Muted', like: 'Like', unlike: 'Unlike',
+        addToPlaylist: 'Add to Playlist', startRadio: 'Start Radio', openPlavia: 'Open Plavia',
+        minimizeToTray: 'Minimize to Tray', quitPlavia: 'Quit Plavia', openSong: 'Open song',
+        nothingPlaying: 'Nothing playing', nowPlaying: 'Now Playing', back: 'Back',
+        loadingPlaylists: 'Loading playlists…', couldntLoadPlaylists: 'Couldn’t load playlists',
+        noPlaylists: 'No playlists yet', adding: 'Adding…', added: 'Added', failed: 'Failed',
+      };
+
+      function applyLabels(next) {
+        if (!next) return;
+        labels = { ...labels, ...next };
+        if (labels.locale === 'es' || labels.locale === 'en') document.documentElement.lang = labels.locale;
+        artBtn.setAttribute('aria-label', labels.openSong);
+        btnShuffle.title = btnShuffle.getAttribute('aria-label') || labels.shuffle;
+        btnShuffle.setAttribute('aria-label', labels.shuffle);
+        btnPrev.title = labels.previous;
+        btnPrev.setAttribute('aria-label', labels.previous);
+        btnNext.title = labels.next;
+        btnNext.setAttribute('aria-label', labels.next);
+        btnRepeat.setAttribute('aria-label', labels.repeat);
+        const playlistSpan = btnPlaylists.querySelector('span');
+        if (playlistSpan) playlistSpan.textContent = labels.addToPlaylist;
+        const radioSpan = btnRadio.querySelector('span');
+        if (radioSpan) radioSpan.textContent = labels.startRadio;
+        const showSpan = btnShow.querySelector('span');
+        if (showSpan) showSpan.textContent = labels.openPlavia;
+        const hideSpan = btnHide.querySelector('span');
+        if (hideSpan) hideSpan.textContent = labels.minimizeToTray;
+        const quitSpan = btnQuit.querySelector('span');
+        if (quitSpan) quitSpan.textContent = labels.quitPlavia;
+        btnPlBack.title = labels.back;
+        btnPlBack.setAttribute('aria-label', labels.back);
+        const plTitle = document.getElementById('pl-header-title');
+        if (plTitle) plTitle.textContent = labels.addToPlaylist;
+        muteBadge.textContent = labels.muted;
+      }
 
       function setHidden(el, hide) {
         if (hide) el.setAttribute('hidden', '');
@@ -753,17 +793,17 @@
         inPlaylistsView = true;
         setHidden(viewMain, true);
         setHidden(viewPlaylists, false);
-        renderPlaylistMessage('Loading playlists…');
+        renderPlaylistMessage(labels.loadingPlaylists);
         try {
           const res = await api.getPlaylists();
           if (!inPlaylistsView) return;
           if (!res || !res.ok) {
-            renderPlaylistMessage((res && res.error) || 'Couldn’t load playlists');
+            renderPlaylistMessage((res && res.error) || labels.couldntLoadPlaylists);
             return;
           }
           const items = Array.isArray(res.playlists) ? res.playlists : [];
           if (items.length === 0) {
-            renderPlaylistMessage('No playlists yet');
+            renderPlaylistMessage(labels.noPlaylists);
             return;
           }
           plList.replaceChildren();
@@ -789,18 +829,18 @@
             row.addEventListener('click', async () => {
               if (row.disabled) return;
               row.disabled = true;
-              status.textContent = 'Adding…';
+              status.textContent = labels.adding;
               status.hidden = false;
               try {
                 const addRes = await api.addToPlaylist(pl.playlistId);
                 if (addRes && addRes.ok) {
-                  status.textContent = 'Added';
+                  status.textContent = labels.added;
                 } else {
-                  status.textContent = 'Failed';
+                  status.textContent = labels.failed;
                   row.disabled = false;
                 }
               } catch {
-                status.textContent = 'Failed';
+                status.textContent = labels.failed;
                 row.disabled = false;
               }
             });
@@ -808,11 +848,12 @@
           }
           syncHeight();
         } catch {
-          if (inPlaylistsView) renderPlaylistMessage('Couldn’t load playlists');
+          if (inPlaylistsView) renderPlaylistMessage(labels.couldntLoadPlaylists);
         }
       }
 
       function render(state) {
+        applyLabels(state && state.labels);
         const hasTrack = Boolean(state && state.hasTrack);
         const playing = Boolean(state && state.playing);
         const hasNext = Boolean(state && state.hasNext);
@@ -823,8 +864,8 @@
         const canRadio = state && typeof state.canRadio === 'boolean' ? state.canRadio : hasTrack;
         const radioActive = Boolean(state && state.radioActive);
         const liked = Boolean(state && state.liked);
-        const title = (state && state.title) || (hasTrack ? 'Now Playing' : 'Plavia');
-        const artist = (state && state.artist) || (hasTrack ? '' : 'Nothing playing');
+        const title = (state && state.title) || (hasTrack ? labels.nowPlaying : 'Plavia');
+        const artist = (state && state.artist) || (hasTrack ? '' : labels.nothingPlaying);
         const artworkUrl = (state && state.artworkUrl) || null;
         const windowVisible = Boolean(state && state.windowVisible);
 
@@ -859,28 +900,28 @@
 
         setHidden(iconPlay, playing);
         setHidden(iconPause, !playing);
-        btnPlay.title = playing ? 'Pause' : 'Play';
-        btnPlay.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+        btnPlay.title = playing ? labels.pause : labels.play;
+        btnPlay.setAttribute('aria-label', playing ? labels.pause : labels.play);
 
         btnShuffle.classList.toggle('active', shuffle);
-        btnShuffle.title = shuffle ? 'Shuffle: On' : 'Shuffle: Off';
+        btnShuffle.title = shuffle ? labels.shuffleOn : labels.shuffleOff;
 
         btnRepeat.classList.toggle('active', repeat !== 'off');
         setHidden(iconRepeat, repeat === 'one');
         setHidden(iconRepeatOne, repeat !== 'one');
-        btnRepeat.title = repeat === 'one' ? 'Repeat: One' : repeat === 'all' ? 'Repeat: All' : 'Repeat: Off';
+        btnRepeat.title = repeat === 'one' ? labels.repeatTitleOne : repeat === 'all' ? labels.repeatTitleAll : labels.repeatTitleOff;
 
         btnMute.classList.toggle('muted-on', muted);
         setHidden(iconVol, muted);
         setHidden(iconMuted, !muted);
-        muteLabel.textContent = muted ? 'Unmute' : 'Mute';
+        muteLabel.textContent = muted ? labels.unmute : labels.mute;
         setHidden(muteBadge, !muted);
 
         btnLike.disabled = !canRate;
         btnLike.classList.toggle('liked-on', canRate && liked);
         setHidden(iconLike, canRate && liked);
         setHidden(iconLiked, !(canRate && liked));
-        likeLabel.textContent = canRate && liked ? 'Unlike' : 'Like';
+        likeLabel.textContent = canRate && liked ? labels.unlike : labels.like;
 
         btnPlaylists.disabled = !canRate;
         btnRadio.disabled = !canRadio;

@@ -4,6 +4,7 @@ import type { DetectedExtension, DiscordPresenceOptions, DiscordState } from '@b
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { queryClient } from '@/lib/queryClient';
+import { t } from '@/i18n';
 import { extensionQueryKey, useExtension } from './useExtension';
 
 /**
@@ -58,7 +59,7 @@ export function useDiscord(): DiscordStatus {
 
 function bridgeCall() {
   const extension = detected();
-  if (!extension) throw new Error('The extension is not installed');
+  if (!extension) throw new Error(t('extension.notInstalledError'));
   return extension.bridge;
 }
 

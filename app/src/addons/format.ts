@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type { AddonStream } from './models';
 
 /**
@@ -27,7 +28,7 @@ export function summary(f: StreamFormat): string {
     f.sampleRateHz ? `${(f.sampleRateHz / 1000).toFixed(1).replace(/\.0$/, '')} kHz` : null,
     f.kbps && isLossless(f) !== true ? `${f.kbps} kbps` : null,
   ].filter(Boolean);
-  return parts.length ? parts.join(' · ') : 'Unknown format';
+  return parts.length ? parts.join(' · ') : t('addons.unknownFormat');
 }
 
 export type QualityTier = 'LOSSLESS' | 'HIGH' | 'LOW' | 'DOLBY';

@@ -6,8 +6,23 @@ import { LiquidSwitch } from '@/components/LiquidSwitch';
 import { getBridge } from '@/extension/bridge';
 import { LYRIC_EXTENSION_ORIGINS as EXTENSION_ORIGINS } from '@/lyrics/http';
 import { useLyricsSettings } from '@/lyrics/settings';
-import { sourceById } from '@/lyrics/sources';
+import { sourceById, type LyricsSourceId } from '@/lyrics/sources';
 import { useUi } from '@/state/ui';
+import { useT, type MessageKey } from '@/i18n';
+
+const SOURCE_DETAIL: Record<LyricsSourceId, MessageKey> = {
+  'lrc-red': 'lyrics.detailLrcRed',
+  bini: 'lyrics.detailBini',
+  'better-lyrics': 'lyrics.detailBetterLyrics',
+  'better-lyrics-portato': 'lyrics.detailBetterLyricsPortato',
+  'lyrics-plus': 'lyrics.detailLyricsPlus',
+  unison: 'lyrics.detailUnison',
+  'youtube-captions': 'lyrics.detailYoutubeCaptions',
+  'youtube-music': 'lyrics.detailYoutubeMusic',
+  kugou: 'lyrics.detailKugou',
+  lrclib: 'lyrics.detailLrclib',
+  genius: 'lyrics.detailGenius',
+};
 
 const section = 'mx-1 mt-5 mb-1.5 type-subhead-emphasized uppercase tracking-[0.06em] text-secondary';
 const note = 'mx-1 mb-2.5 type-callout text-secondary';
@@ -21,6 +36,7 @@ const moveButton =
  * put them in order, and prefer syllable timing.
  */
 export function LyricsSettings({ onClose }: { onClose: () => void }) {
+  const t = useT();
   const { order, disabled, setEnabled, move, reset } = useLyricsSettings();
   const [granted, setGranted] = useState<string[] | null>(null);
   const [closing, setClosing] = useState(false);
@@ -119,13 +135,13 @@ export function LyricsSettings({ onClose }: { onClose: () => void }) {
         className="flex max-h-[min(720px,calc(100vh-48px))] w-[min(540px,calc(100vw-32px))] flex-col rounded-[20px] border-[0.5px] border-vibrant-divider bg-page shadow-[0_24px_64px_var(--dialogShadowColor)]"
         role="dialog"
         aria-modal="true"
-        aria-label="Lyric settings"
+        aria-label={t('lyrics.settings')}
       >
         <header className="flex items-center justify-between border-b-[0.5px] border-divider px-5 py-4">
-          <h2 className="type-title-2-emphasized">Lyric Sources</h2>
+          <h2 className="type-title-2-emphasized">{t('lyrics.sources')}</h2>
           <button
             className="grid size-[30px] place-items-center rounded-full bg-quaternary text-secondary transition-colors duration-100 hover:bg-tertiary/30 hover:text-primary"
-            aria-label="Close"
+            aria-label={t('common.close')}
             onClick={requestClose}
           >
             <X size={16} />
@@ -133,8 +149,8 @@ export function LyricsSettings({ onClose }: { onClose: () => void }) {
         </header>
 
         <div className="overflow-y-auto px-5 pt-4 pb-5">
-          <h3 className={`${section} mt-0`}>Providers</h3>
-          <p className={note}>Asked all at once; the first in this order with word-timed lyrics wins.</p>
+          <h3 className={`${section} mt-0`}>{t('lyrics.providers')}</h3>
+          <p className={note}>{t('lyrics.providersHint')}</p>
           <ol className={group}>
             {order.map((id, index) => {
               const source = sourceById(id);
@@ -144,8 +160,8 @@ export function LyricsSettings({ onClose }: { onClose: () => void }) {
                 <li key={id} className={`${row} [&+&]:border-t-[0.5px] [&+&]:border-t-divider`}>
                   <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="type-body-emphasized">{source.label}</span>
-                      <span className="truncate type-callout text-secondary">{source.detail}</span>
+                      <span className="type-body-emphasized">{id === 'youtube-captions' ? t('lyrics.youtubeCaptions') : source.label}</span>
+                      <span className="truncate type-callout text-secondary">{t(SOURCE_DETAIL[id])}</span>
                     </span>
                   </label>
                   <div className="flex flex-none items-center gap-3">
@@ -153,7 +169,7 @@ export function LyricsSettings({ onClose }: { onClose: () => void }) {
                       <button
                         type="button"
                         className={moveButton}
-                        aria-label={`Move ${source.label} up`}
+                        aria-label={t('lyrics.moveUp', { name: id === 'youtube-captions' ? t('lyrics.youtubeCaptions') : source.label })}
                         disabled={index === 0}
                         onClick={() => move(id, -1)}
                       >
@@ -162,7 +178,7 @@ export function LyricsSettings({ onClose }: { onClose: () => void }) {
                       <button
                         type="button"
                         className={moveButton}
-                        aria-label={`Move ${source.label} down`}
+                        aria-label={t('lyrics.moveDown', { name: id === 'youtube-captions' ? t('lyrics.youtubeCaptions') : source.label })}
                         disabled={index === order.length - 1}
                         onClick={() => move(id, 1)}
                       >
@@ -179,23 +195,23 @@ export function LyricsSettings({ onClose }: { onClose: () => void }) {
           {/* The desktop app reaches every provider itself. */}
           {!config.desktop && (
             <>
-              <h3 className={section}>Extension access</h3>
+              <h3 className={section}>{t('lyrics.extensionAccess')}</h3>
               {granted === null ? (
-                <p className={note}>KuGou and Genius need the Plavia extension.</p>
+                <p className={note}>{t('lyrics.kugouGenius')}</p>
               ) : missing.length ? (
                 <div className={`${group} flex items-center justify-between gap-3 px-4 py-3`}>
                   <p className="min-w-0 type-callout text-secondary">
-                    KuGou and Genius don’t let web pages ask them directly. Allow the extension to, once.
+                    {t('lyrics.kugouGeniusDirect')}
                   </p>
                   <button
                     className="flex-none rounded-pill bg-key px-3.5 py-1.5 type-callout-emphasized text-white"
                     onClick={() => void getBridge()?.call('lyrics.requestPermissions', { origins: missing })}
                   >
-                    Allow
+                    {t('common.allow')}
                   </button>
                 </div>
               ) : (
-                <p className={note}>All providers are reachable.</p>
+                <p className={note}>{t('lyrics.allReachable')}</p>
               )}
             </>
           )}
@@ -204,7 +220,7 @@ export function LyricsSettings({ onClose }: { onClose: () => void }) {
               className="rounded-pill px-3 py-1.5 type-callout-emphasized text-key transition-colors hover:bg-quinary"
               onClick={reset}
             >
-              Restore Defaults
+              {t('lyrics.restoreDefaults')}
             </button>
           </div>
         </div>

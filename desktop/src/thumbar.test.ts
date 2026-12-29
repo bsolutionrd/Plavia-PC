@@ -12,6 +12,7 @@ const nativeThemeMock = {
 };
 
 vi.mock('electron', () => ({
+  app: { getLocale: () => 'en-US' },
   nativeImage: {
     createFromBitmap: (buf: Buffer, opts: { width: number; height: number }) => ({ buf, ...opts }),
   },

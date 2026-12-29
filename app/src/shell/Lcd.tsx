@@ -18,6 +18,7 @@ import { MixWindowHighlight } from './NerdStats';
 import { QualityBadge } from './QualityBadge';
 import { useScrubber } from './useScrubber';
 import { VersionLoadingSheen, useVersionSwitching } from './VersionSheen';
+import { useT } from '@/i18n';
 
 // The title and each artist: plain until hovered, then underlined on their own.
 export const pageLink = 'cursor-pointer text-start hover:underline focus-visible:underline aria-busy:cursor-progress';
@@ -109,6 +110,7 @@ export function Lcd() {
 }
 
 function LcdPlaying({ nowPlaying }: { nowPlaying: NonNullable<ReturnType<typeof usePlayer.getState>['nowPlaying']> }) {
+  const t = useT();
   const status = usePlayer((s) => s.status);
   const error = usePlayer((s) => s.error);
   const openFullScreen = useUi((s) => s.setFullScreen);
@@ -132,7 +134,7 @@ function LcdPlaying({ nowPlaying }: { nowPlaying: NonNullable<ReturnType<typeof 
         // A music video plays here in small, at 16:9.
         data-mini-art
         className={`group/art relative block h-[34px] overflow-hidden rounded-[6px] bg-joe p-0 transition-[filter,opacity] ${video ? 'w-[60px] bg-black' : 'w-[34px]'}`}
-        aria-label="Open full screen player"
+        aria-label={t('player.openFullScreen')}
         onClick={() => openFullScreen(true)}
       >
         {nowPlaying.artworkUrl && (
@@ -188,7 +190,7 @@ function LcdPlaying({ nowPlaying }: { nowPlaying: NonNullable<ReturnType<typeof 
         ) : (
           <span className={titleClass}>
             {status === 'loading' ? (
-              <span className="my-[3px] block h-2.5 w-28 animate-matching rounded-pill bg-quaternary motion-reduce:animate-none" aria-label="Loading" />
+              <span className="my-[3px] block h-2.5 w-28 animate-matching rounded-pill bg-quaternary motion-reduce:animate-none" aria-label={t('common.loading')} />
             ) : (
               ''
             )}

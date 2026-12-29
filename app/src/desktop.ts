@@ -188,6 +188,10 @@ export interface ListedDownloadFile {
 interface DesktopApi {
   platform: string;
   deviceHeading?: () => Promise<string | null>;
+  /** Electron `app.getLocale()`, e.g. `es-ES`. */
+  getLocale?: () => string;
+  /** Tell the main process which UI language the tray and native copy should use. */
+  setLanguage?: (locale: 'es' | 'en') => void;
   settings: {
     get(): Promise<DesktopSettings>;
     set(change: Partial<DesktopSettings>): Promise<DesktopSettings>;

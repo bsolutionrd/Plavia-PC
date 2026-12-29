@@ -52,6 +52,7 @@ import { ensureAddonsLoaded, useAddons } from '@/addons/store';
 import { useUpgrades } from '@/addons/upgrade';
 import { config } from '@/config';
 import { getDesktopLogHeading } from '@/desktop';
+import { t, useT } from '@/i18n';
 import { useParty } from '@/party/listenTogether';
 import {
   cancelDownload,
@@ -115,26 +116,27 @@ export function PlaylistChoices({
   const options = usePlaylistOptions(firstId, Boolean(firstId));
   const add = useAddToPlaylist();
   const count = Array.isArray(videoId) ? videoId.length : 1;
+  const t = useT();
   return (
     <>
       <MenuItem icon={<ChevronLeft size={14} />} onSelect={onBack}>
-        Back
+        {t('common.back')}
       </MenuItem>
       <MenuSeparator />
-      <MenuHeader>Add to Playlist</MenuHeader>
+      <MenuHeader>{t('menu.addToPlaylistTitle')}</MenuHeader>
       {options.isPending && (
         <MenuItem disabled onSelect={() => {}}>
-          Loading…
+          {t('menu.loadingPlaylists')}
         </MenuItem>
       )}
       {options.isError && (
         <MenuItem disabled onSelect={() => {}}>
-          Couldn’t load your playlists
+          {t('menu.couldntLoadPlaylists')}
         </MenuItem>
       )}
       {options.data?.length === 0 && (
         <MenuItem disabled onSelect={() => {}}>
-          No playlists yet
+          {t('menu.noPlaylists')}
         </MenuItem>
       )}
       {options.data?.map((option) => (
@@ -145,8 +147,12 @@ export function PlaylistChoices({
               { playlistId: option.playlistId, videoId },
               {
                 onSuccess: () =>
-                  toast(count > 1 ? `Added ${count} songs to ${option.title}` : `Added to ${option.title}`),
-                onError: () => toast(`Couldn’t add to ${option.title}`),
+                  toast(
+                    count > 1
+                      ? t('menu.addedSongs', { count, name: option.title })
+                      : t('menu.addedTo', { name: option.title }),
+                  ),
+                onError: () => toast(t('menu.couldntAdd', { name: option.title })),
               },
             );
             onDone();
@@ -178,30 +184,35 @@ function SleepTimerChoices({ onBack, onDone }: { onBack: () => void; onDone: () 
   const customMinutes = useSleepTimer((s) => s.customMinutes);
   const remaining = useSleepRemaining();
   const running = remaining !== null || afterTrack;
+  const t = useT();
   const choose = (minutes: number) => {
     startSleepTimer(minutes);
-    toast(`Sleep timer set for ${sleepDuration(minutes)}`);
+    toast(t('menu.sleepSet', { duration: sleepDuration(minutes) }));
     onDone();
   };
 
   return (
     <>
       <MenuItem icon={<ChevronLeft size={14} />} onSelect={onBack}>
-        Back
+        {t('common.back')}
       </MenuItem>
       <MenuSeparator />
       <MenuHeader>
-        {remaining !== null ? `Sleep timer · ${formatCountdown(remaining)} left` : afterTrack ? 'Sleep timer · after this song' : 'Sleep timer'}
+        {remaining !== null
+          ? t('menu.sleepLeft', { time: formatCountdown(remaining) })
+          : afterTrack
+            ? t('menu.sleepAfterSong')
+            : t('menu.sleepTimer')}
       </MenuHeader>
       <MenuItem
         checked={afterTrack}
         onSelect={() => {
           sleepAfterThisSong();
-          toast('Playback will stop after this song');
+          toast(t('menu.sleepStopAfter'));
           onDone();
         }}
       >
-        After this song
+        {t('menu.sleepAfter')}
       </MenuItem>
       {SLEEP_PRESETS.map((minutes) => (
         <MenuItem key={minutes} checked={false} onSelect={() => choose(minutes)}>
@@ -214,11 +225,11 @@ function SleepTimerChoices({ onBack, onDone }: { onBack: () => void; onDone: () 
           className="min-w-0 flex-1 truncate rounded-[7px] py-0.5 text-start type-body text-primary hover:bg-quinary"
           onClick={() => choose(customMinutes)}
         >
-          Custom · {sleepDuration(customMinutes)}
+          {t('menu.custom', { duration: sleepDuration(customMinutes) })}
         </button>
         <button
           className="grid size-6 flex-none place-items-center rounded-full text-secondary hover:bg-quinary hover:text-primary disabled:opacity-40"
-          aria-label="Shorter"
+          aria-label={t('menu.shorter')}
           disabled={customMinutes <= CUSTOM_MIN}
           onClick={() => setCustomMinutes(customMinutes - CUSTOM_STEP)}
         >
@@ -226,7 +237,7 @@ function SleepTimerChoices({ onBack, onDone }: { onBack: () => void; onDone: () 
         </button>
         <button
           className="grid size-6 flex-none place-items-center rounded-full text-secondary hover:bg-quinary hover:text-primary disabled:opacity-40"
-          aria-label="Longer"
+          aria-label={t('menu.longer')}
           disabled={customMinutes >= CUSTOM_MAX}
           onClick={() => setCustomMinutes(customMinutes + CUSTOM_STEP)}
         >
@@ -234,19 +245,19 @@ function SleepTimerChoices({ onBack, onDone }: { onBack: () => void; onDone: () 
         </button>
       </div>
       <MenuSeparator />
-      <MenuItem checked={fadeOut} description="Lowers the volume over the last 30 seconds" onSelect={() => setSleepFadeOut(!fadeOut)}>
-        Fade out
+      <MenuItem checked={fadeOut} description={t('menu.fadeOutDetail')} onSelect={() => setSleepFadeOut(!fadeOut)}>
+        {t('menu.fadeOut')}
       </MenuItem>
       {running && (
         <MenuItem
           destructive
           onSelect={() => {
             cancelSleepTimer();
-            toast('Sleep timer off');
+            toast(t('menu.sleepOff'));
             onDone();
           }}
         >
-          Turn off timer
+          {t('menu.turnOffTimer')}
         </MenuItem>
       )}
     </>
@@ -255,6 +266,7 @@ function SleepTimerChoices({ onBack, onDone }: { onBack: () => void; onDone: () 
 
 /** Android's LyricsOffsetSheet as a subpage of the player's three-dot menu. */
 function LyricsOffsetChoices({ onBack }: { onBack: () => void }) {
+  const t = useT();
   const offsetMs = useLyricsSettings((s) => s.offsetMs);
   const setOffsetMs = useLyricsSettings((s) => s.setOffsetMs);
   const [dragging, setDragging] = useState(false);
@@ -272,12 +284,12 @@ function LyricsOffsetChoices({ onBack }: { onBack: () => void }) {
   return (
     <>
       <MenuItem icon={<ChevronLeft size={14} />} onSelect={onBack}>
-        Back
+        {t('common.back')}
       </MenuItem>
       <MenuSeparator />
       <div className="px-2.5 pt-1 pb-2">
-        <div className="type-[700_15px/19px] text-primary">Lyrics offset</div>
-        <p className="mt-0.5 type-caption-1 text-secondary">Positive values show lyrics later</p>
+        <div className="type-[700_15px/19px] text-primary">{t('lyrics.offset')}</div>
+        <p className="mt-0.5 type-caption-1 text-secondary">{t('lyrics.offsetLater')}</p>
 
         <div className="mt-3 rounded-[14px] bg-quinary px-2.5 py-3 text-center">
           <div className="type-[600_21px/26px] tabular-nums text-primary" data-testid="lyrics-offset-readout">
@@ -287,7 +299,7 @@ function LyricsOffsetChoices({ onBack }: { onBack: () => void }) {
             <button
               type="button"
               className="grid size-7 flex-none place-items-center rounded-full text-primary/85 transition-colors hover:bg-quaternary disabled:opacity-25"
-              aria-label="Decrease lyrics offset"
+              aria-label={t('lyrics.decreaseOffset')}
               disabled={offsetMs <= MIN_LYRICS_OFFSET_MS}
               onClick={() => setOffsetMs(offsetMs - LYRICS_OFFSET_STEP_MS)}
             >
@@ -296,7 +308,7 @@ function LyricsOffsetChoices({ onBack }: { onBack: () => void }) {
             <div
               role="slider"
               tabIndex={0}
-              aria-label="Lyrics offset"
+              aria-label={t('lyrics.offset')}
               aria-valuemin={MIN_LYRICS_OFFSET_MS}
               aria-valuemax={MAX_LYRICS_OFFSET_MS}
               aria-valuenow={offsetMs}
@@ -343,7 +355,7 @@ function LyricsOffsetChoices({ onBack }: { onBack: () => void }) {
             <button
               type="button"
               className="grid size-7 flex-none place-items-center rounded-full text-primary/85 transition-colors hover:bg-quaternary disabled:opacity-25"
-              aria-label="Increase lyrics offset"
+              aria-label={t('lyrics.increaseOffset')}
               disabled={offsetMs >= MAX_LYRICS_OFFSET_MS}
               onClick={() => setOffsetMs(offsetMs + LYRICS_OFFSET_STEP_MS)}
             >
@@ -363,7 +375,7 @@ function LyricsOffsetChoices({ onBack }: { onBack: () => void }) {
             }`}
             onClick={() => setOffsetMs(0)}
           >
-            Reset
+            {t('common.reset')}
           </button>
         </div>
       </div>
@@ -372,6 +384,7 @@ function LyricsOffsetChoices({ onBack }: { onBack: () => void }) {
 }
 
 function QuickActionsGroup({ track, signedIn, nowPlaying }: { track: Track; signedIn: boolean; nowPlaying: boolean }) {
+  const t = useT();
   const ownSong = !isAddonKey(track.videoId);
   const status = useLikeStatus(signedIn && ownSong ? track.videoId : null);
   const setLiked = useSetLiked();
@@ -385,13 +398,13 @@ function QuickActionsGroup({ track, signedIn, nowPlaying }: { track: Track; sign
       {rated && (
         <MenuQuickAction
           icon={liked ? <LikeFilledIcon size={20} /> : <LikeIcon size={20} />}
-          label={liked ? 'Liked' : 'Like'}
+          label={liked ? t('common.liked') : t('common.like')}
           active={liked}
           disabled={status.isPending || setLiked.isPending}
           onSelect={() =>
             setLiked.mutate(
               { videoId: track.videoId, liked: !liked },
-              { onError: () => toast('Couldn’t update your likes') },
+              { onError: () => toast(t('menu.couldntLikes')) },
             )
           }
         />
@@ -399,13 +412,13 @@ function QuickActionsGroup({ track, signedIn, nowPlaying }: { track: Track; sign
       {rated && (
         <MenuQuickAction
           icon={disliked ? <DislikeFilledIcon size={20} /> : <DislikeIcon size={20} />}
-          label={disliked ? 'Disliked' : 'Dislike'}
+          label={disliked ? t('common.disliked') : t('common.dislike')}
           active={disliked}
           disabled={status.isPending || setDisliked.isPending}
           onSelect={() => {
             setDisliked.mutate(
               { videoId: track.videoId, disliked: !disliked },
-              { onError: () => toast('Couldn’t update your rating') },
+              { onError: () => toast(t('menu.couldntRating')) },
             );
             // The phone's rule: disliking the song that's playing moves on from it.
             if (!disliked && nowPlaying && usePlayer.getState().nowPlaying?.videoId === track.videoId) {
@@ -416,9 +429,9 @@ function QuickActionsGroup({ track, signedIn, nowPlaying }: { track: Track; sign
       )}
       <MenuQuickAction
         icon={<ShareIcon size={20} />}
-        label="Share"
+        label={t('common.share')}
         disabled={!ownSong}
-        onSelect={() => void copyText(shareUrl(track.videoId), 'Link copied')}
+        onSelect={() => void copyText(shareUrl(track.videoId), t('common.linkCopied'))}
       />
     </MenuQuickActions>
   );
@@ -430,6 +443,7 @@ function QuickActionsGroup({ track, signedIn, nowPlaying }: { track: Track; sign
  * / "Convert to Video").
  */
 function NowPlayingItems({ track, onClose }: { track: Track; onClose: () => void }) {
+  const t = useT();
   const stream = usePlayer((s) => (s.nowPlaying?.videoId === track.videoId ? s.nowPlaying.stream : null));
   const current = usePlayer((s) => s.nowPlaying?.videoId === track.videoId);
   const addonsOn = useAddons((s) => s.playFromAddons && s.sources.some((source) => source.enabled));
@@ -458,11 +472,11 @@ function NowPlayingItems({ track, onClose }: { track: Track; onClose: () => void
 
   const upgrade = async () => {
     onClose();
-    toast('Looking for a better copy…');
+    toast(t('menu.lookingBetter'));
     const upgraded = await upgradeQuality();
-    if (upgraded === true) toast('Upgraded to the addon’s copy');
-    else if (upgraded === false) toast('No better copy found');
-    else toast('Nothing to upgrade right now');
+    if (upgraded === true) toast(t('menu.upgraded'));
+    else if (upgraded === false) toast(t('menu.noBetterFound'));
+    else toast(t('menu.nothingToUpgrade'));
   };
 
   return (
@@ -472,22 +486,22 @@ function NowPlayingItems({ track, onClose }: { track: Track; onClose: () => void
         (onAddon ? (
           <MenuItem
             icon={<UpgradeIcon size={17} />}
-            description={stream?.client ? `Playing from ${stream.client}` : null}
+            description={stream?.client ? t('menu.playingFrom', { name: stream.client }) : null}
             onSelect={() => {
               onClose();
-              toast(revertToOriginal() ? 'Back to YouTube’s original' : 'Couldn’t revert right now');
+              toast(revertToOriginal() ? t('menu.backToYoutube') : t('menu.couldntRevert'));
             }}
           >
-            Revert to Original
+            {t('menu.revertOriginal')}
           </MenuItem>
         ) : (
           <MenuItem
             icon={<UpgradeIcon size={17} />}
-            description={isVideo ? 'Music videos play from YouTube' : stream ? null : 'Waiting for the stream…'}
+            description={isVideo ? t('menu.videosFromYoutube') : stream ? null : t('menu.waitingStream')}
             disabled={upgrading || noBetter || isVideo || !stream}
             onSelect={() => void upgrade()}
           >
-            {upgrading ? 'Upgrading Quality…' : noBetter ? 'No Better Copy Found' : 'Upgrade Quality'}
+            {upgrading ? t('menu.upgradingQuality') : noBetter ? t('menu.noBetterCopy') : t('menu.upgradeQuality')}
           </MenuItem>
         ))}
       {versionRow && (
@@ -497,14 +511,14 @@ function NowPlayingItems({ track, onClose }: { track: Track; onClose: () => void
           onSelect={() => (onClose(), void convertVersion())}
         >
           {switching
-            ? 'Converting…'
+            ? t('menu.converting')
             : missing
               ? isVideo
-                ? 'No Audio Version'
-                : 'No Video Version'
+                ? t('menu.noAudio')
+                : t('menu.noVideo')
               : isVideo
-                ? 'Convert to Audio'
-                : 'Convert to Video'}
+                ? t('menu.convertAudio')
+                : t('menu.convertVideo')}
         </MenuItem>
       )}
     </>
@@ -536,11 +550,12 @@ export function formatCopyLogText(track: Track): { text: string; lineCount: numb
 /** The phone's Copy log: this track's log lines, then its stats for nerds. */
 function copyLog(track: Track) {
   const { text, lineCount } = formatCopyLogText(track);
-  void copyText(text, `Copied ${lineCount} log line${lineCount === 1 ? '' : 's'}`);
+  void copyText(text, t(lineCount === 1 ? 'menu.copiedLog' : 'menu.copiedLogs', { count: lineCount }));
 }
 
 /** Android-parity Download row: stays open to show live progress ring + %, flips to Downloaded, then auto-collapses. */
 function DownloadMenuRow({ track, onClose }: { track: Track; onClose: () => void }) {
+  const t = useT();
   const downloading = useDownloads((s) => s.active[track.videoId]);
   const downloadedPath = useDownloads((s) => s.downloaded[track.videoId]);
   const failure = useDownloads((s) => s.failed[track.videoId]);
@@ -576,7 +591,7 @@ function DownloadMenuRow({ track, onClose }: { track: Track; onClose: () => void
         trailing={pct ? <span className="type-caption-1 font-semibold text-primary tabular-nums">{pct}</span> : undefined}
         onSelect={() => cancelDownload(track.videoId)}
       >
-        Downloading
+        {t('menu.downloading')}
       </MenuItem>
     );
   }
@@ -585,11 +600,11 @@ function DownloadMenuRow({ track, onClose }: { track: Track; onClose: () => void
     return (
       <MenuItem
         icon={<AlertCircle size={17} className="text-red" />}
-        trailing={<span className="type-caption-1 font-semibold text-red">Retry</span>}
+        trailing={<span className="type-caption-1 font-semibold text-red">{t('common.retry')}</span>}
         description={failure}
         onSelect={() => void downloadTrack(track)}
       >
-        Download failed
+        {t('menu.downloadFailed')}
       </MenuItem>
     );
   }
@@ -602,20 +617,20 @@ function DownloadMenuRow({ track, onClose }: { track: Track; onClose: () => void
             <DownloadedIcon size={17} />
           </span>
         }
-        trailing={<span className="type-caption-1 font-medium text-primary">Remove</span>}
+        trailing={<span className="type-caption-1 font-medium text-primary">{t('common.remove')}</span>}
         onSelect={() => {
           onClose();
           void removeDownloadedTrack(track.videoId);
         }}
       >
-        Downloaded
+        {t('menu.downloaded')}
       </MenuItem>
     );
   }
 
   return (
     <MenuItem icon={<DownloadIcon size={17} />} onSelect={() => void downloadTrack(track)}>
-      Download
+      {t('menu.download')}
     </MenuItem>
   );
 }
@@ -631,6 +646,7 @@ function TrackMenuItems({
   source?: QueueSource | null;
   onClose: () => void;
 }) {
+  const t = useT();
   const [view, setView] = useState<'main' | 'playlists' | 'sleep-timer' | 'lyrics-offset' | 'artist'>('main');
   const signedIn = useSignedIn();
   const automix = usePlayer((s) => s.automix);
@@ -651,7 +667,7 @@ function TrackMenuItems({
         useUi.getState().setFullScreen(false);
         navigate(href);
       })
-      .catch(() => toast('Couldn’t open that page'));
+      .catch(() => toast(t('menu.couldntOpen')));
   };
 
   if (view === 'playlists') {
@@ -702,7 +718,7 @@ function TrackMenuItems({
               trailing={<ChevronRight size={14} />}
               onSelect={() => setView('playlists')}
             >
-              Add to playlist
+              {t('menu.addToPlaylist')}
             </MenuItem>
           )}
           {removal && (
@@ -713,13 +729,13 @@ function TrackMenuItems({
                 removeFromPlaylist.mutate(
                   { playlistId: removal.playlistId, videoId: track.videoId, setVideoId: removal.setVideoId },
                   {
-                    onSuccess: () => toast('Removed from playlist'),
-                    onError: () => toast('Couldn’t remove it from the playlist'),
+                    onSuccess: () => toast(t('menu.removedFromPlaylist')),
+                    onError: () => toast(t('menu.couldntRemovePlaylist')),
                   },
                 );
               }}
             >
-              Remove from this playlist
+              {t('menu.removeFromPlaylist')}
             </MenuItem>
           )}
         </>
@@ -731,17 +747,17 @@ function TrackMenuItems({
           icon={<RadioIcon size={17} />}
           onSelect={() => {
             onClose();
-            startRadio(track).catch(() => toast('Couldn’t start a radio for this song'));
+            startRadio(track).catch(() => toast(t('menu.couldntRadio')));
           }}
         >
-          Start radio
+          {t('menu.startRadio')}
         </MenuItem>
       )}
-      <MenuItem icon={<PlayNextIcon size={17} />} onSelect={() => (onClose(), playNext([track]), toast('Playing next'))}>
-        Play next
+      <MenuItem icon={<PlayNextIcon size={17} />} onSelect={() => (onClose(), playNext([track]), toast(t('menu.playingNext')))}>
+        {t('menu.playNext')}
       </MenuItem>
-      <MenuItem icon={<PlayLastIcon size={17} />} onSelect={() => (onClose(), addToQueue([track]), toast('Added to queue'))}>
-        Add to queue
+      <MenuItem icon={<PlayLastIcon size={17} />} onSelect={() => (onClose(), addToQueue([track]), toast(t('menu.addedToQueue')))}>
+        {t('menu.addToQueue')}
       </MenuItem>
       <DownloadMenuRow track={track} onClose={onClose} />
       {historyToken && (
@@ -750,12 +766,12 @@ function TrackMenuItems({
           onSelect={() => {
             onClose();
             removeFromHistory.mutate({ token: historyToken }, {
-              onSuccess: () => toast('Removed from history'),
-              onError: () => toast('Couldn’t remove it from history'),
+              onSuccess: () => toast(t('menu.removedFromHistory')),
+              onError: () => toast(t('menu.couldntRemoveHistory')),
             });
           }}
         >
-          Remove from history
+          {t('menu.removeFromHistory')}
         </MenuItem>
       )}
 
@@ -766,7 +782,7 @@ function TrackMenuItems({
           description={track.album?.name ?? null}
           onSelect={() => go(() => albumPageFor(track.videoId, track.album, fallbackQuery))}
         >
-          Open album
+          {t('menu.openAlbum')}
         </MenuItem>
       )}
       {showArtist && (
@@ -782,11 +798,11 @@ function TrackMenuItems({
             }
           }}
         >
-          Open artist
+          {t('menu.openArtist')}
         </MenuItem>
       )}
       <MenuItem icon={<InfoIcon size={17} />} onSelect={() => (onClose(), openSongInfo(track))}>
-        Song Info
+        {t('menu.songInfo')}
       </MenuItem>
 
       {nowPlaying && (
@@ -798,23 +814,23 @@ function TrackMenuItems({
             trailing={<ChevronRight size={14} />}
             onSelect={() => setView('lyrics-offset')}
           >
-            Lyrics offset
+            {t('lyrics.offset')}
           </MenuItem>
           <MenuItem
             icon={<SleepTimerIcon size={17} />}
-            description={sleepEndsAt !== null ? 'On' : sleepAfterTrack ? 'After this song' : null}
+            description={sleepEndsAt !== null ? t('menu.sleepOn') : sleepAfterTrack ? t('menu.sleepAfter') : null}
             trailing={<ChevronRight size={14} />}
             onSelect={() => setView('sleep-timer')}
           >
-            Sleep timer
+            {t('menu.sleepTimer')}
           </MenuItem>
           {automix && (
             <MenuItem icon={<AutomixIcon size={17} />} onSelect={() => (onClose(), useUi.getState().setAutomixOverviewOpen(true))}>
-              Automix overview
+              {t('menu.automixOverview')}
             </MenuItem>
           )}
           <MenuItem icon={<CopyLogIcon size={17} />} onSelect={() => (onClose(), copyLog(track))}>
-            Copy log
+            {t('menu.copyLog')}
           </MenuItem>
         </>
       )}
@@ -846,6 +862,7 @@ export function TrackMenu({
   /** Told when the menu opens and closes; most mounts don't need to know. */
   onOpenChange?: (open: boolean) => void;
 }) {
+  const t = useT();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const close = useCallback(() => setAnchor(null), []);
   useEffect(() => {
@@ -856,7 +873,7 @@ export function TrackMenu({
     <>
       <button
         className={className}
-        aria-label={`More options for ${track.title}`}
+        aria-label={t('common.moreOptionsFor', { name: track.title })}
         aria-haspopup="menu"
         aria-expanded={anchor !== null}
         data-open={anchor !== null || undefined}

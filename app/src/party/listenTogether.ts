@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { config } from '@/config';
+import { t } from '@/i18n';
 import { ytAuthSnapshot } from '@/extension/useYtAuth';
 import { ServerClock } from './clock';
 import { cleanCode, CODE_LENGTH, sanitizeServerUrl } from './invite';
@@ -45,7 +46,7 @@ const KICK_BLOCK_MS = 24 * 60 * 60 * 1000;
 const ACTIVITY_LIMIT = 100;
 /** Failed connects in a row before asking the server whether the membership still exists. */
 const CHECK_AFTER_FAILURES = 3;
-const UNREACHABLE = 'Couldn’t reach the party server.';
+const unreachable = () => t('listen.unreachable');
 
 export type Connection = 'offline' | 'connecting' | 'live';
 
@@ -157,7 +158,7 @@ async function sha256(value: string): Promise<string> {
 async function identity(): Promise<Omit<JoinRequest, 'maxMembers' | 'autoplayEnabled'>> {
   const auth = ytAuthSnapshot();
   const active = auth.signedIn ? auth.active : null;
-  if (!active) throw new PartyError('not_signed_in', 'Sign in to YouTube Music to listen together.');
+  if (!active) throw new PartyError('not_signed_in', t('listen.signInToJam'));
   const name = partySettings().nickname.trim() || active.name;
   return {
     userId: (await sha256(`${active.authUser}:${active.id}`)).slice(0, 32),
@@ -171,7 +172,7 @@ async function errorOf(response: Response): Promise<PartyError> {
   const body = (await response.json().catch(() => null)) as { error?: string; message?: string } | null;
   return new PartyError(
     body?.error || `http_${response.status}`,
-    body?.message || (response.status === 422 ? 'This account can’t be used to jam.' : `The party server said ${response.status}.`),
+    body?.message || (response.status === 422 ? t('listen.accountCantJam') : t('listen.serverStatus', { status: response.status })),
     response.status,
   );
 }
@@ -181,7 +182,7 @@ async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
   try {
     response = await fetch(url, { ...init, headers: { 'Content-Type': 'application/json', ...init.headers } });
   } catch {
-    throw new PartyError('unreachable', UNREACHABLE);
+    throw new PartyError('unreachable', unreachable());
   }
   if (!response.ok) throw await errorOf(response);
   return (await response.json()) as T;
@@ -323,7 +324,7 @@ function recordKick(code: string): void {
 }
 
 function refuseIfRecentlyKicked(code: string): void {
-  if (recentKicks()[code]) throw new PartyError('kicked', 'You were removed from this party. You can rejoin tomorrow.');
+  if (recentKicks()[code]) throw new PartyError('kicked', t('listen.removedUntilTomorrow'));
 }
 
 // ---- Controls (any member, unless the host has taken control) -------------------------------
@@ -461,7 +462,7 @@ async function checkMembership(): Promise<void> {
     if (response.status === 401 || response.status === 404) {
       const why = await errorOf(response);
       await leaveParty();
-      useParty.setState({ error: why.status === 404 ? 'That party has ended.' : why.message });
+      useParty.setState({ error: why.status === 404 ? t('listen.partyEnded') : why.message });
     }
   } catch {
     // Unreachable: keep trying.
@@ -559,14 +560,14 @@ function onFrame(text: string): void {
     case 'bye': {
       if (frame.reason === 'kicked' && state.code) recordKick(state.code);
       const kicked = frame.reason === 'kicked';
-      void leaveParty().then(() => kicked && useParty.setState({ error: 'The host removed you from the party.' }));
+      void leaveParty().then(() => kicked && useParty.setState({ error: t('listen.hostRemoved') }));
       break;
     }
   }
 }
 
 export function messageOf(error: unknown): string {
-  return error instanceof PartyError ? error.message : UNREACHABLE;
+  return error instanceof PartyError ? error.message : unreachable();
 }
 
 export const QUEUE_EMPTY = EMPTY_QUEUE;

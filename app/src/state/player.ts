@@ -26,6 +26,7 @@ import { summary } from '@/addons/format';
 import type { ResolvedAddonStream } from '@/addons/resolve';
 import { desktop, exclusiveDevicesKey, getCachedDesktopSettings, isBitPerfectEligibleDevice, type ExclusiveAudioState } from '@/desktop';
 import { getExclusiveFallbackReason } from '@/playback/exclusiveTransport';
+import { t } from '@/i18n';
 import { toast } from '@/state/toast';
 import { equalPowerCrossfade } from '@/playback/equalPowerFade';
 import { hasLocalDownload } from '@/playback/downloadedStore';
@@ -2392,7 +2393,7 @@ function bindExclusiveEvents() {
         const atSec = front.engine.currentTimeSec();
         exclusiveMuteHold = false;
         front.engine.clearExclusiveSession(true);
-        toast('External DAC disconnected — switched to system output');
+        toast(t('downloadToast.dacDisconnected'));
         void rebindAudioOutputMode(atSec);
         return;
       }

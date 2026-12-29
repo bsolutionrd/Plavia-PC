@@ -13,6 +13,11 @@
         else if (t !== 'light') t = 'dark';
         document.documentElement.dataset.theme = t;
       } catch {}
+      try {
+        var langPref = localStorage.getItem('bitchord:language');
+        var lang = langPref === 'es' || langPref === 'en' ? langPref : ((navigator.language || '').toLowerCase().indexOf('es') === 0 ? 'es' : 'en');
+        document.documentElement.lang = lang;
+      } catch {}
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />

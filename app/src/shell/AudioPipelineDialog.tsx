@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { useUpgrades } from '@/addons/upgrade';
 import { config } from '@/config';
 import { desktop } from '@/desktop';
+import { t, useT } from '@/i18n';
 import { getAudioPipelineRuntime, usePlayer } from '@/state/player';
 import { useUi } from '@/state/ui';
 import { buildAudioPipeline, calculateStageActivation, type PipelineStageId } from './audioPipeline';
@@ -23,7 +24,7 @@ const STAGE_ICONS: Record<PipelineStageId, typeof FileText> = {
 
 function cleanDeviceLabel(raw: string): string {
   // Chromium prefixes OS default device names with "Default - " or "Communications - ".
-  return raw.replace(/^Default\s*-\s*/i, '').trim() || 'System Default';
+  return raw.replace(/^Default\s*-\s*/i, '').trim() || t('stats.systemDefault');
 }
 
 function useOutputDeviceLabel(open: boolean, sinkId: string | null): string | null {
@@ -212,6 +213,7 @@ function drawSignalCanvas(
 }
 
 function AudioPipelineModal() {
+  const translate = useT();
   const close = () => useUi.getState().setAudioPipelineOpen(false);
   const pushModalDepth = useUi((s) => s.pushModalDepth);
   const popModalDepth = useUi((s) => s.popModalDepth);
@@ -439,7 +441,7 @@ function AudioPipelineModal() {
       >
         <div className="px-5 pt-4 pb-3 text-center">
           <h2 id="audio-pipeline-title" className="text-[17px] leading-[22px] font-bold tracking-[-0.01em] text-white">
-            Audio Pipeline
+            {translate('pipeline.title')}
           </h2>
           <p id="audio-pipeline-subtitle" className="mt-1 truncate text-[13px] leading-[18px] text-white/75">
             {model.subtitle}

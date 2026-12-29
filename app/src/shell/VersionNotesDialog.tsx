@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Dialog, DialogButton } from '@/components/Dialog';
 import { LogoMark } from '@/components/icons/LogoMark';
 import { desktop } from '@/desktop';
+import { useT } from '@/i18n';
 import { ReleaseNotes } from './ReleaseNotes';
 
 /** Every image a body embeds: a Markdown image or an HTML `<img>`. */
@@ -36,6 +37,7 @@ interface VersionNotes {
  * banner image (or Plavia's when the notes have none).
  */
 export function VersionNotesDialog({ version, onClose }: { version: string; onClose: () => void }) {
+  const t = useT();
   const [state, setState] = useState<{ loading: boolean; notes: VersionNotes | null }>({ loading: true, notes: null });
   // Every banner address that failed to load, so none is tried twice (two failing ones would otherwise alternate).
   const [failedBanners, setFailedBanners] = useState<ReadonlySet<string>>(() => new Set());
@@ -66,17 +68,17 @@ export function VersionNotesDialog({ version, onClose }: { version: string; onCl
       title={`Plavia ${version}`}
       description={
         state.loading
-          ? 'Looking up what changed in this version…'
+          ? t('versionNotes.lookingUp')
           : state.notes?.notes
-            ? 'What’s new in this version.'
-            : 'No release notes found for this version.'
+            ? t('versionNotes.whatsNew')
+            : t('versionNotes.none')
       }
       onClose={onClose}
       actions={
         <>
-          <DialogButton onClick={openRelease}>Open on GitHub</DialogButton>
+          <DialogButton onClick={openRelease}>{t('versionNotes.openGithub')}</DialogButton>
           <DialogButton tone="primary" autoFocus onClick={onClose}>
-            Done
+            {t('common.done')}
           </DialogButton>
         </>
       }

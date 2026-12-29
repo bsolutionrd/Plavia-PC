@@ -25,6 +25,8 @@ import {
 contextBridge.exposeInMainWorld('bitchordDesktop', {
   platform: process.platform,
   deviceHeading: () => ipcRenderer.invoke('bitchord-desktop:device-heading'),
+  getLocale: () => ipcRenderer.sendSync('bitchord-desktop:locale') as string,
+  setLanguage: (locale: 'es' | 'en') => ipcRenderer.send('bitchord-desktop:set-language', locale),
   settings: {
     get: () => ipcRenderer.invoke('bitchord-desktop:settings'),
     set: (change: unknown) => ipcRenderer.invoke('bitchord-desktop:set-settings', change),

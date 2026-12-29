@@ -4,6 +4,7 @@ import { BackButton } from '@/components/BackButton';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { PlayIcon } from '@/components/icons/Transport';
 import { useSetListSaved, useSignedIn } from '@/data/music/queries';
+import { useT } from '@/i18n';
 import type { QueueSource } from '@/playback/queue/timeline';
 import { usePlayer } from '@/state/player';
 import { useUi } from '@/state/ui';
@@ -45,6 +46,7 @@ export const detailButton = {
  * artist, metadata, a three-line description, then Shuffle · Play.
  */
 export function DetailHeader({ info, onPlay, onShuffle, canPlay, extra, rightActions, motion, source }: DetailHeaderProps) {
+  const t = useT();
   const [expanded, setExpanded] = useState(false);
   const signedIn = useSignedIn();
   const setSaved = useSetListSaved();
@@ -118,25 +120,25 @@ export function DetailHeader({ info, onPlay, onShuffle, canPlay, extra, rightAct
             </p>
             {!expanded && info.description.length > 180 && (
               <button className="shrink-0 ps-[5px] type-subhead-emphasized text-primary" onClick={() => setExpanded(true)}>
-                MORE
+                {t('menu.more')}
               </button>
             )}
           </div>
         )}
         <div className="mt-3.5 flex flex-wrap items-center gap-3.5 self-end [grid-area:actions] max-md:mt-5 max-md:justify-center">
-          <button className={detailButton.circle} aria-label="Shuffle" onClick={onShuffle} disabled={!canPlay}>
+          <button className={detailButton.circle} aria-label={t('common.shuffle')} onClick={onShuffle} disabled={!canPlay}>
             <Shuffle size={18} strokeWidth={2.2} />
           </button>
           <button className={detailButton.pill} onClick={onPlay} disabled={!canPlay}>
             <PlayIcon size={18} />
-            <span>Play</span>
+            <span>{t('common.play')}</span>
           </button>
           {library && (
             <button
               className={detailButton.circle}
-              aria-label={library.saved ? 'Remove from Library' : 'Add to Library'}
+              aria-label={library.saved ? t('menu.removeFromLibrary') : t('menu.addToLibrary')}
               aria-pressed={library.saved}
-              title={library.saved ? 'In your library' : 'Add to Library'}
+              title={library.saved ? t('menu.inLibrary') : t('menu.addToLibrary')}
               disabled={setSaved.isPending}
               onClick={() => setSaved.mutate({ playlistId: library.playlistId, saved: !library.saved })}
             >

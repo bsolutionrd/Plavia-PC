@@ -36,6 +36,9 @@ import {
 } from './exclusiveAudio';
 import { serveConnect } from './connect/ipc';
 import { serveUpdates } from './updates';
+import { setDesktopLocale, type DesktopLocale } from './i18n';
+import { refreshTrayLanguage } from './tray';
+import { refreshThumbarLanguage } from './thumbar';
 
 
 /**
@@ -353,6 +356,15 @@ async function serveDesktopSettings(): Promise<void> {
     fromPage(event) && change && typeof change === 'object' ? update(change) : null,
   );
   ipcMain.handle('bitchord-desktop:device-heading', (event) => (fromPage(event) ? deviceHeading : null));
+  ipcMain.on('bitchord-desktop:locale', (event) => {
+    event.returnValue = fromPage(event) ? app.getLocale() : '';
+  });
+  ipcMain.on('bitchord-desktop:set-language', (event, locale: unknown) => {
+    if (!fromPage(event) || (locale !== 'es' && locale !== 'en')) return;
+    setDesktopLocale(locale as DesktopLocale);
+    refreshTrayLanguage();
+    refreshThumbarLanguage();
+  });
 }
 
 /** Serves embedded cover art directly from downloaded audio files inside `Plavia/songs`. */

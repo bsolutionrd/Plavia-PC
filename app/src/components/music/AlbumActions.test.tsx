@@ -231,7 +231,7 @@ describe('AlbumActions', () => {
       );
     });
     expect(host.querySelector('button[aria-label="Share album"]')).toBeNull();
-    const sortBtn = host.querySelector('button[aria-label="Sort album"]') as HTMLButtonElement;
+    const sortBtn = host.querySelector('button[aria-label="Sort Album"]') as HTMLButtonElement;
     expect(sortBtn).not.toBeNull();
     act(() => sortBtn.click());
     const menu = document.body.querySelector('[role="menu"]');
@@ -270,7 +270,7 @@ describe('AlbumActions', () => {
       );
     });
 
-    act(() => (host.querySelector('button[aria-label="Search album"]') as HTMLButtonElement).click());
+    act(() => (host.querySelector('button[aria-label="Search Album"]') as HTMLButtonElement).click());
     expect(onOpenSearch).toHaveBeenCalledTimes(1);
 
     // Empty search collapses when clicking outside; non-empty search stays open
@@ -317,14 +317,14 @@ describe('AlbumActions', () => {
         />,
       );
     });
-    expect(host.querySelector('input[aria-label="Filter songs in album"]')).not.toBeNull();
+    expect(host.querySelector('input[aria-label="Filter songs in Album"]')).not.toBeNull();
     expect(host.textContent).toContain('1/2');
-    expect(host.querySelector('button[aria-label="Sort album"]')?.getAttribute('aria-hidden')).toBe('true');
+    expect(host.querySelector('button[aria-label="Sort Album"]')?.getAttribute('aria-hidden')).toBe('true');
     act(() => {
       document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     });
     expect(onCloseSearch).toHaveBeenCalledTimes(1);
-    act(() => (host.querySelector('button[aria-label="Close album search"]') as HTMLButtonElement).click());
+    act(() => (host.querySelector('button[aria-label="Close Album search"]') as HTMLButtonElement).click());
     expect(onCloseSearch).toHaveBeenCalledTimes(2);
 
     act(() => {
@@ -598,9 +598,9 @@ describe('Playlist controls via AlbumActions', () => {
       );
     });
 
-    expect(host.querySelector('button[aria-label="Sort playlist"]')).not.toBeNull();
-    expect(host.querySelector('button[aria-label="Search playlist"]')).not.toBeNull();
-    expect(host.querySelector('input[aria-label="Filter songs in playlist"]')).not.toBeNull();
+    expect(host.querySelector('button[aria-label="Sort Playlist"]')).not.toBeNull();
+    expect(host.querySelector('button[aria-label="Search Playlist"]')).not.toBeNull();
+    expect(host.querySelector('input[aria-label="Filter songs in Playlist"]')).not.toBeNull();
 
     const moreBtn = host.querySelector('button[aria-label="More options for My Playlist"]') as HTMLButtonElement;
     act(() => moreBtn.click());

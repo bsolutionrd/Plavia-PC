@@ -33,6 +33,7 @@ vi.mock('@/party/useParty', () => ({
 }));
 
 import SettingsPage from './SettingsPage';
+import { useLocaleStore } from '@/i18n';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -93,5 +94,21 @@ describe('SettingsPage colophon', () => {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
     expect(host.querySelector('footer')).toBeNull();
+  });
+
+  it('shows Ajustes and Idioma after switching to Spanish', () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    act(() => {
+      useLocaleStore.getState().setPreference('es');
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <MemoryRouter>
+            <SettingsPage />
+          </MemoryRouter>
+        </QueryClientProvider>,
+      );
+    });
+    expect(host.textContent).toContain('Ajustes');
+    expect(host.textContent).toContain('Idioma');
   });
 });
