@@ -957,6 +957,7 @@ export const es: MessageTree = {
     upgradingQuality: 'Mejorando la calidad',
     lossless: 'Sin pérdida',
     hiResLossless: 'Sin pérdida de alta resolución',
+    hiResTag: 'Alta resolución',
     bitPerfectPipeline: 'Bit-Perfect · {backend}{device} — Cadena de audio',
     pipelineTitle: '{label} — Cadena de audio',
     automixLoopReady: 'Automix · mezcla en bucle lista · {detail}',

@@ -955,6 +955,7 @@ export const en = {
     upgradingQuality: 'Upgrading quality',
     lossless: 'Lossless',
     hiResLossless: 'Hi-Res Lossless',
+    hiResTag: 'Hi-Res',
     bitPerfectPipeline: 'Bit-Perfect · {backend}{device} — Audio Pipeline',
     pipelineTitle: '{label} — Audio Pipeline',
     automixLoopReady: 'Automix · loop mix ready · {detail}',

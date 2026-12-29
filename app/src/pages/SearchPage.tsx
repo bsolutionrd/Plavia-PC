@@ -212,7 +212,7 @@ function AddonResults({ query }: { query: string }) {
     explicit: false,
     thumbnail: row.artwork,
     index: null,
-    plays: [addonName(source), row.isHiRes ? 'Hi-Res' : row.audioQuality].filter(Boolean).join(' · ') || null,
+    plays: [addonName(source), row.isHiRes ? translate('stats.hiResTag') : row.audioQuality].filter(Boolean).join(' · ') || null,
   }));
   return (
     <section aria-label={translate('search.addonResults')} className="mt-3">
